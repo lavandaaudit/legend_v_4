@@ -205,7 +205,13 @@ IB.GFX=(function(){
           if(ppx>bx0&&ppx<bx1&&ppy>by0&&ppy<by1&&(b.x+b.wT-1+b.y+b.dT-1)>(PL.x+PL.y))bAl=0.42;
         }
         gg.globalAlpha=bAl;
-        gg.drawImage(c,IB.wx(b.x,b.y)-csx-(2+b.dT*16)+shx,IB.wy(b.x,b.y)-csy-e*14-((ch-((b.wT+b.dT)*8))+shy));
+        /* v9: ізометрія — дуже високі старі спрайти стискаємо до BLD_HMAX (ґрунтовий ромб не спотворюється) */
+        const gy2=c.height-((b.wT+b.dT)*8), HMAX=IB.BLD_HMAX||150;
+        const X2=IB.wx(b.x,b.y)-csx-(2+b.dT*16)+shx, Y2=IB.wy(b.x,b.y)-csy-e*14-((ch-((b.wT+b.dT)*8))+shy);
+        if(gy2>HMAX){const f=HMAX/gy2;
+          gg.drawImage(c,0,0,c.width,gy2,X2,Y2+(gy2-gy2*f),c.width,gy2*f);
+          gg.drawImage(c,0,gy2,c.width,c.height-gy2,X2,Y2+gy2,c.width,c.height-gy2);
+        } else gg.drawImage(c,X2,Y2);
         if(b.mural){
           const mr=IB.SPR.props.mural;
           const mx=b.x+b.wT/2,my=b.y+b.dT;

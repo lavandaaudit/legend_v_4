@@ -68,8 +68,9 @@ LEGACY = {
     'garage': (1, 1), 'hist_ruin': (2, 1),
 }
 # нові «тонкі» родини (спрайти рендерить kyiv_sprites.py з наборів Kenney CC0)
-HPX = {'hs': 48, 'hs2': 66, 'lo': 58, 's5': 84, 's9': 170, 'h2': 76, 'in': 62, 'sh': 30,
-       'tw1': 210, 'tw2': 230, 'tws': 220}
+# v9: висоти знижені під ізометрію (герой ~30 px; вежі не вищі за 130 px)
+HPX = {'hs': 36, 'hs2': 46, 'lo': 42, 's5': 58, 's9': 92, 'h2': 54, 'in': 44, 'sh': 24,
+       'tw1': 110, 'tw2': 130, 'tws': 116}
 FAM_SIZES = {
     'hs': [(1, 1), (2, 1), (1, 2)],
     'hs2': [(1, 1), (2, 1), (1, 2)],
@@ -108,7 +109,8 @@ LM_WD = {'motherland': (3, 3), 'museum': (5, 3), 'lavra_cath': (5, 4), 'lavra_re
          'gostyny': (6, 2), 'samson': (2, 2), 'radio_tower': (1, 1), 'mm13': (4, 3), 'vokzal': (6, 3),
          'zolotoverh': (5, 3), 'rport': (4, 3), 'vdnh': (5, 3), 'aero': (5, 3), 'darn_tec': (5, 4),
          'univ': (6, 2), 'stadium': (8, 6), 'stadium2': (7, 5), 'chapel': (3, 3), 'chapel2': (3, 3),
-         'chapel3': (3, 3)}
+         'chapel3': (3, 3), 'zoo': (7, 5), 'poligraph': (5, 3), 'opera': (6, 4), 'circus': (5, 4),
+         'avtovokzal': (6, 3), 'childlib': (5, 3)}
 LM_PLAZA = {'maidan_col', 'golden_gate', 'samson', 'lachida'}
 LM_ANCH = [
     ('motherland', 'батьківщина-мат', 30.56307, 50.42655),
@@ -139,6 +141,13 @@ LM_ANCH = [
     ('chapel', 'каплиця святого князя ярослава', 30.52771, 50.40956),
     ('chapel2', 'каплиця св.*гіацинта', 30.4711, 50.46623),
     ('chapel3', 'каплиця вознесіння', 30.53399, 50.43403),
+    # v9: домінанти з референсів — кожна у своєму районі
+    ('zoo', 'зоопарк', 30.4536, 50.4543),
+    ('poligraph', 'поліграфкнига', 30.4455, 50.4550),
+    ('opera', 'національна опера|оперний театр', 30.5134, 50.4467),
+    ('circus', 'цирк', 30.5130, 50.4412),
+    ('avtovokzal', 'автовокзал', 30.4884, 50.4090),
+    ('childlib', 'бібліотека', 30.4830, 50.4170),
 ]
 
 
@@ -322,6 +331,10 @@ for i in range(NB):
     if xi < 2 or yi < 2 or xi >= W - 2 or yi >= H - 2:
         continue
     n_place_zone += 1
+    dv0 = int(dens[yi, xi])
+    # v9: розрідження — дрібні сараї не множимо в щільному місті (друга перевірка після minAreaRect)
+    if dv0 > 150 and area < 0.12 and rng.random() < 0.55:
+        continue
     kind = kind_of(tg)
     (rcx, rcy), (rw, rh), ang = cv2.minAreaRect(o.astype(np.float32))
     box = cv2.boxPoints(((rcx, rcy), (rw, rh), ang))
@@ -332,6 +345,8 @@ for i in range(NB):
     wl = min(6, max(1, int(round(rw))))
     ws = min(3, max(1, int(round(rh))))
     w, d = (wl, ws) if horiz else (ws, wl)
+    if dv0 > 150 and w == 1 and d == 1 and kind in ('unk', 'ind') and rng.random() < 0.5:
+        continue
     lv = parse_lv(tg)
     if lv == 0:
         dv = int(dens[min(H - 1, yi), min(W - 1, xi)])
@@ -441,7 +456,7 @@ def cat_for(kind, lv, w, d, vill, dv, rr):
 
 
 cand.sort(key=lambda c: (c[0], -c[1]))
-OCCP = np.pad(res, 1)                       # 0 вільно, 1 зайнято (резерв або будинок)
+OCCP = np.pad(res, 2)                       # 0 вільно, 1 зайнято (резерв або будинок); поля ±2 тайли
 BM = np.zeros((H, W), bool)                 # тільки будинки
 IM = np.zeros((H, W), bool)                 # промислові
 MAXB = 300000
@@ -462,13 +477,13 @@ for (rank, area, xi, yi, w, d, kind, lv, vill, idx) in cand:
     for ddx, ddy in OFFS:
         x0 = min(max(xi + ddx - (w >> 1), 0), W - w)
         y0 = min(max(yi + ddy - (d >> 1), 0), H - d)
-        if OCCP[y0 + 1:y0 + 1 + d, x0 + 1:x0 + 1 + w].any():
+        if OCCP[y0 + 2:y0 + 2 + d, x0 + 2:x0 + 2 + w].any():
             continue
         if not BT[y0:y0 + d, x0:x0 + w].all():
             continue
-        ring = OCCP[y0:y0 + d + 2, x0:x0 + w + 2].copy()
-        ring[1:-1, 1:-1] = 0
-        ring[0, 0] = ring[0, -1] = ring[-1, 0] = ring[-1, -1] = 0     # діагоналі дозволені
+        # v9: «вулиці» між будинками — вільне КОЛЬЦО радіуса 2 (Chebyshev), не тільки 1
+        ring = OCCP[y0:y0 + d + 4, x0:x0 + w + 4].copy()
+        ring[2:-2, 2:-2] = 0
         if ring.any():
             continue
         fit = (x0, y0)
@@ -491,7 +506,7 @@ for (rank, area, xi, yi, w, d, kind, lv, vill, idx) in cand:
         c = 'khrus_dmg'
     elif c in ('panel9', 'panel9b') and rr.random() < 0.05:
         c = 'panel9_dmg'
-    OCCP[y0 + 1:y0 + 1 + d, x0 + 1:x0 + 1 + w] = 1
+    OCCP[y0 + 2:y0 + 2 + d, x0 + 2:x0 + 2 + w] = 1
     BM[y0:y0 + d, x0:x0 + w] = True
     bx_l.append(x0); by_l.append(y0); bw_l.append(w); bd_l.append(d); bc_l.append(c); bl_l.append(lv)
     if c in ('factory', 'factory2', 'warehB', 'raildepB') or (c.split('_')[0] == 'in' and w * d >= 3):
@@ -514,9 +529,9 @@ grassish = (ter == 0) | (ter == 1) | (ter == 2)
 near_b7 = ndimage.binary_dilation(BM, iterations=7)
 near_b12 = ndimage.binary_dilation(BM, iterations=12)
 m = grassish & ~BM & (veg == 0) & (urban > 0) & near_b7 & city
-cour1 = m & (noise < 0.53)
-cour2 = m & (noise >= 0.53) & (noise < 0.68)
-cour3 = m & (noise >= 0.68) & (noise < 0.76)
+cour1 = m & (noise < 0.42)
+cour2 = m & (noise >= 0.42) & (noise < 0.55)
+cour3 = m & (noise >= 0.55) & (noise < 0.64)
 ter[cour1] = 4
 ter[cour2] = 6
 ter[cour3] = 9
@@ -588,7 +603,22 @@ for kind2, wc, pts, br, tu, tg in F['lines']:
     cand2 = (int(sel.sum()), int(sx[j]), int(sy[j]))
     if nm2 not in bmap or bmap[nm2][0] < cand2[0]:
         bmap[nm2] = cand2
-anchors['bridges'] = sorted([[y, n, x] for n, (c, x, y) in bmap.items()], key=lambda b: b[0])
+# v9: тип і вісь кожного мосту (головна вісь смуги brg-тайлів навколо якоря)
+anchors_b = []
+for nm2, (c, x, y) in sorted(bmap.items(), key=lambda q: q[1][2]):
+    win = brg[max(0, y - 55):min(H, y + 55), max(0, x - 55):min(W, x + 55)]
+    ys2, xs2 = np.nonzero(win)
+    if len(xs2) > 10:
+        axis = (1, 0) if float(xs2.max() - xs2.min()) >= float(ys2.max() - ys2.min()) else (0, 1)
+    else:
+        axis = (1, 0)
+    t = 'beam'
+    if 'арк' in nm2 or ('дарницьк' in nm2 and 'залізнич' in nm2):
+        t = 'arch'
+    elif any(k in nm2 for k in ('патона', 'пiвнiчний', 'пiвденний мiст', 'русанiв', 'десенк', 'шляхопровiд')):
+        t = 'pylon'
+    anchors_b.append([y, nm2, x, axis[0], axis[1], t])
+anchors['bridges'] = anchors_b
 log('bridges:', len(anchors['bridges']), '|', [b[1] for b in anchors['bridges'][:8]])
 lblw, _ = ndimage.label(water)
 szs = np.bincount(lblw.ravel())

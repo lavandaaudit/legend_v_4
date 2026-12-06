@@ -139,7 +139,9 @@ IB.ASSETS = (function(){
                  'gazebo','fountain_b','flowerbed','water_tower','chim_big','crane_p','silo',
                  'poplar','birch','deer','boar','fox','umbrella','carousel',
                  /* v8: станції метро — вхід-павільйон М */
-                 'metro_m'];
+                 'metro_m',
+                 /* v9: мости через Дніпро (рендери kyiv_sprites2.py) */
+                 'bridge_beam','bridge_arch','bridge_pylon'];
   const ROADS = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,'wide'];
   /* БАТЧ 13: авто (car-kit), вагони (train-kit), меблі (furniture-kit) */
   const CARS = ['vaz','vaz_a','vaz_b','lanos','lanos_a','lanos_b','skoda','skoda_a','skoda_b',

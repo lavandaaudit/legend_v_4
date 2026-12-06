@@ -52,7 +52,9 @@ IB.KENNEY = (function(){
       'pallet_r','planks_r','awning_r','barr_s','light_d','bench_r','mtn_rock','mtn_rock2','mtn_rock3',
       /* батч 17 (v3.5): парки/природа/промисловість/тварини */
       'gazebo','fountain_b','flowerbed','water_tower','chim_big','crane_p','silo',
-      'poplar','birch','deer','boar','fox','umbrella','carousel'];
+      'poplar','birch','deer','boar','fox','umbrella','carousel',
+      /* v9: мости через Дніпро */
+      'bridge_beam','bridge_arch','bridge_pylon'];
     for(const key of NPROPS15){
       const im = I['prop_' + key];
       if(im && im.width){

@@ -172,7 +172,7 @@ IB.buildWorld = function () {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2) blk[idx(x, y)] = 4; }
 
   /* ---- висоти нових категорій (спрайти з Kenney; процедурний фолбек тих самих розмірів) ---- */
-  const HPX = { hs: 48, hs2: 66, lo: 58, s5: 84, s9: 170, h2: 76, in: 62, sh: 30, tw1: 210, tw2: 230, tws: 220 };
+  const HPX = { hs: 36, hs2: 46, lo: 42, s5: 58, s9: 92, h2: 54, in: 44, sh: 24, tw1: 110, tw2: 130, tws: 116 };
   for (const c of G8.CATS) {
     const nm = c[0], fam = nm.split('_')[0];
     if (HPX[fam] !== undefined && IB.BLD_H[nm] === undefined) IB.BLD_H[nm] = HPX[fam];
@@ -411,6 +411,16 @@ IB.buildWorld = function () {
         prop(ship === 0 ? 'ship_cargo' : ship === 1 ? 'boat_tug' : 'boat_row', x, y, { s: 0 }); ship++;
       }
     }
+    /* v9: мости через Дніпро — сегменти за типом і віссю з якорів OSM */
+    for (const b2 of A.bridges || []) {
+      const by2 = b2[0], bx2 = b2[2], ax2 = b2[3] || 1, ay2 = b2[4] || 0, tp2 = b2[5] || 'beam';
+      const seg = tp2 === 'pylon' ? 'bridge_pylon' : tp2 === 'arch' ? 'bridge_arch' : 'bridge_beam';
+      for (let k = -2; k <= 2; k++) {
+        const px2 = bx2 + ax2 * k * 5, py2 = by2 + ay2 * k * 5;
+        if (inb(px2, py2) && GB.occ[idx(px2, py2)] === 2) prop(seg, px2, py2, { s: 0, meta: 'bridge' });
+      }
+      if (inb(bx2, by2)) prop(seg, bx2, by2, { s: 0, meta: 'bridge' });
+    }
     /* тварини лісів */
     for (const [z, cnt] of [[48, 4], [17, 3], [47, 2]]) {
       const p = zpos(z);
@@ -564,7 +574,7 @@ IB.buildWorld = function () {
   for (const p of props) { if (p.s && inb(p.x | 0, p.y | 0)) { if (blk[idx(p.x | 0, p.y | 0)] === 0) blk[idx(p.x | 0, p.y | 0)] = 1; } }
 
   /* ============ ДЕРЕВА: сітка 4×4 → типізований масив + кошики ============ */
-  const MAXT = 420000;
+  const MAXT = 640000;
   const TX = new Uint16Array(MAXT), TY = new Uint16Array(MAXT), TT = new Uint8Array(MAXT);
   let nT = 0;
   const HB = G8.HB, WB = G8.WB;
@@ -590,11 +600,11 @@ IB.buildWorld = function () {
       TX[nT] = x; TY[nT] = y; TT[nT] = sp; nT++; placed++;
     }
   }
-  for (let hb = 0; hb < HB; hb++) for (let wb = 0; wb < WB; wb++) { if (GB.ts[hb * WB + wb] === 5) treeBlock(hb, wb, 5, 2); }
+  for (let hb = 0; hb < HB; hb++) for (let wb = 0; wb < WB; wb++) { if (GB.ts[hb * WB + wb] === 5) treeBlock(hb, wb, 5, 3); }
   for (let hb = 0; hb < HB; hb++) for (let wb = 0; wb < WB; wb++) {
     const sp = GB.ts[hb * WB + wb];
     if (sp === 5) continue;
-    treeBlock(hb, wb, sp, sp === 2 ? 5 : 4);
+    treeBlock(hb, wb, sp, sp === 2 ? 7 : 6);
   }
   const TBW = (W + 31) >> 5, TBH = (H + 31) >> 5;
   const tbStart = new Uint32Array(TBW * TBH + 1);
@@ -1276,6 +1286,8 @@ IB.buildInterior=function(bi,floor){
     arcade:[['arcade1'],['arcade_pin'],['arcade_dance'],['arcade_vend'],['arcade_air','nolock'],['furn_sofa'],['arcade_wheel'],['fscreen'],['arcade_gam'],['furn_table'],['arcade1'],['furn_lamp']],
     cor:[['furn_bench'],['furn_rug','nolock'],['barrels'],['furn_boxo','nolock'],['furn_lamp'],['furn_plant'],['furn_bench'],['furn_box','nolock'],['barrels']],
     hall:[['furn_table'],['furn_chair2'],['furn_chair2'],['furn_sofa'],['furn_shelf2'],['furn_rug','nolock'],['furn_plant'],['furn_boxo','nolock'],['furn_lamp'],['furn_bench'],['furn_tv'],['furn_shelf']],
+    /* v9: прихожа за референсом — шафа, вішак, лава, дзеркало-лампа */
+    entry:[['furn_wardrobe'],['furn_bench'],['furn_rug','nolock'],['furn_lamp2'],['furn_chair2'],['furn_shelf'],['furn_boxo','nolock'],['furn_plant']],
   };
   function fillRoom(r,rt){
     const list=ROOMDEF[rt]||ROOMDEF.hall;
@@ -1366,6 +1378,8 @@ IB.buildInterior=function(bi,floor){
       const pool=POOLS[PKEY];
       rt=pool[(hsh(bi*7+floor*3,r.x0,r.y0)*pool.length)|0][0];
     }
+    /* v9: прихожа при вході на першому поверсі житлових будинків */
+    if(floor===0&&(res||vill)&&r.x0<=dx&&dx<=r.x1&&r.y0<=y1-1&&y1-1<=r.y1)rt='entry';
     fillRoom(r,rt);
   }
   /* ---- зомбі поверху (спавн при вході; зачистка = смерть усіх) ---- */

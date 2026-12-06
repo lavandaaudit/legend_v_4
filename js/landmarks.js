@@ -529,6 +529,13 @@ IB.LM = (function(){
     aero:{f:'aero',pw:232,px:143,py:175},
     darn_tec:{f:'darn_tec',pw:261,px:208,py:309},
     univ:{f:'univ',pw:232,px:140,py:124},
+    /* v9: домінанти з референсів — рендери kyiv_sprites2.py (калібровка газону точна) */
+    zoo:{f:'lm_zoo',pw:192,px:96,py:82},
+    poligraph:{f:'lm_poligraph',pw:128,px:64,py:64},
+    opera:{f:'lm_opera',pw:160,px:80,py:78},
+    circus:{f:'lm_circus',pw:144,px:72,py:78},
+    avtovokzal:{f:'lm_avtovokzal',pw:144,px:72,py:66},
+    childlib:{f:'lm_childlib',pw:128,px:64,py:62},
   };
   for(const k in LMIMG){
     const cfg=LMIMG[k], d=BIG[k];
@@ -541,5 +548,48 @@ IB.LM = (function(){
     im.onerror=()=>{/* лишається процедурний силует */};
     im.src='assets/kyiv/'+cfg.f+'.png';
   }
+  /* ================= v9: ДОМІНАНТИ З РЕФЕРЕНСІВ (процедурний фолбек; PNG assets/kyiv/lm_*.png) ================= */
+  LM('zoo',7,5,26,16,(g,f)=>{
+    IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+f.hpx],[f.Wc[0],f.Wc[1]+f.hpx]],'#8a7a5a');
+    IB.PA(g,[f.S,f.E,[f.E[0],f.E[1]+f.hpx],[f.S[0],f.S[1]+f.hpx]],'#74644a');
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#6a8a4a');
+    dome(g,(f.N[0]+f.S[0])/2,f.N[1]-2,10,P.g5,P.g6,P.g4);
+    IB.speck(g,f.Wc[0],f.Wc[1],f.wT*16+8,f.hpx+4,P.ash2,6,31);
+  });
+  LM('poligraph',5,3,24,14,(g,f)=>{
+    IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+f.hpx],[f.Wc[0],f.Wc[1]+f.hpx]],'#8a8a8a');
+    IB.PA(g,[f.S,f.E,[f.E[0],f.E[1]+f.hpx],[f.S[0],f.S[1]+f.hpx]],'#747474');
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#5a5a62');
+    IB.P(g,f.S[0]-5,f.S[1]-4,10,6,'#d0483a');
+    IB.speck(g,f.Wc[0],f.Wc[1],f.wT*16+8,f.hpx+4,P.ash2,6,17);
+  });
+  LM('opera',6,4,30,26,(g,f)=>{
+    IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+f.hpx],[f.Wc[0],f.Wc[1]+f.hpx]],'#c8b090');
+    IB.PA(g,[f.S,f.E,[f.E[0],f.E[1]+f.hpx],[f.S[0],f.S[1]+f.hpx]],'#a8906e');
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#5a6a4a');
+    dome(g,(f.N[0]+f.S[0])/2,f.N[1]-2,12,P.g5,P.g6,P.g4);
+    IB.speck(g,f.Wc[0],f.Wc[1],f.wT*16+8,f.hpx+4,P.ash2,6,23);
+  });
+  LM('circus',5,4,34,22,(g,f)=>{
+    IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+f.hpx],[f.Wc[0],f.Wc[1]+f.hpx]],'#d8dce4');
+    IB.PA(g,[f.S,f.E,[f.E[0],f.E[1]+f.hpx],[f.S[0],f.S[1]+f.hpx]],'#b8bdc8');
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#4a6ea8');
+    dome(g,(f.N[0]+f.S[0])/2,f.N[1]-2,13,P.b3,P.b4,P.b2);
+    IB.speck(g,f.Wc[0],f.Wc[1],f.wT*16+8,f.hpx+4,P.ash2,6,29);
+  });
+  LM('avtovokzal',6,3,22,10,(g,f)=>{
+    IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+f.hpx],[f.Wc[0],f.Wc[1]+f.hpx]],'#6a7a9a');
+    IB.PA(g,[f.S,f.E,[f.E[0],f.E[1]+f.hpx],[f.S[0],f.S[1]+f.hpx]],'#586682');
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#7a8ea8');
+    IB.P(g,f.S[0]-6,f.S[1]+f.hpx-9,12,8,'#2a2f38');
+    IB.speck(g,f.Wc[0],f.Wc[1],f.wT*16+8,f.hpx+4,P.ash2,6,13);
+  });
+  LM('childlib',5,3,22,14,(g,f)=>{
+    IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+f.hpx],[f.Wc[0],f.Wc[1]+f.hpx]],'#b09a70');
+    IB.PA(g,[f.S,f.E,[f.E[0],f.E[1]+f.hpx],[f.S[0],f.S[1]+f.hpx]],'#96825e');
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#8a4a3a');
+    dome(g,(f.N[0]+f.S[0])/2,f.N[1]-2,8,P.r3,P.r4,P.r2);
+    IB.speck(g,f.Wc[0],f.Wc[1],f.wT*16+8,f.hpx+4,P.ash2,6,19);
+  });
   return BIG;
 })();
