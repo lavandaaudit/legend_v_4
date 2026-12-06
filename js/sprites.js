@@ -163,6 +163,80 @@ IB.SPR = (function(){
   prop('wall_s',(g,x,y)=>{IB.P(g,x-14,y-10,28,10,P.gr2);IB.P(g,x-14,y-10,28,2,P.gr3);IB.speck(g,x-14,y-8,28,8,P.gr1,14,9);IB.P(g,x-14,y-1,28,1,P.d01);});
   prop('wall_m',(g,x,y)=>{IB.P(g,x-14,y-12,28,12,P.c4);IB.P(g,x-14,y-12,28,2,P.wht);IB.P(g,x-14,y-3,28,2,P.c3);IB.speck(g,x-14,y-10,28,9,P.c3,8,11);IB.P(g,x-14,y-1,28,1,P.d01);});
   prop('gate_m',(g,x,y)=>{IB.P(g,x-16,y-18,6,18,P.c4);IB.P(g,x+10,y-18,6,18,P.c4);IB.P(g,x-16,y-20,32,3,P.c3);IB.P(g,x-10,y-14,20,14,P.d02);IB.P(g,x-8,y-12,4,4,P.y3);IB.P(g,x+4,y-12,4,4,P.y3);IB.P(g,x-2,y-22,4,5,P.y3);IB.O(g,x,y-24,3,2,P.y4);IB.P(g,x-16,y-24,32,1,P.d01);});
+  /* БАТЧ 17 v3.5: ПАРКОВІ/ПРИРОДНІ/ПРОМИСЛОВІ ПРОПСИ (фолбеки; PNG в assets/) */
+  prop('gazebo',(g,x,y)=>{
+    IB.PA(g,[[x-13,y-2],[x,y+6],[x+13,y-2],[x,y-10]],P.gr2);
+    for(let i=0;i<5;i++){
+      const ang=i*Math.PI*2/5+0.4,px=x+Math.cos(ang)*11,py=y-4+Math.sin(ang)*5;
+      IB.P(g,Math.round(px-2),Math.round(py-18),3,18,P.c4);IB.P(g,Math.round(px+1),Math.round(py-18),1,18,P.c3);
+    }
+    IB.PA(g,[[x-16,y-18],[x,y-34],[x+16,y-18]],P.g3);
+    IB.PA(g,[[x-10,y-19],[x,y-29],[x+10,y-19]],P.g4);
+    IB.P(g,x-1,y-40,2,6,P.y2);IB.O(g,x,y-42,2,2,P.y3);
+  });
+  prop('fountain_b',(g,x,y)=>{
+    IB.O(g,x,y-5,16,6,P.gr2);IB.O(g,x,y-6,13,5,P.w2);IB.O(g,x,y-7,9,4,P.w3);
+    IB.P(g,x-2,y-16,4,7,P.gr3);IB.O(g,x,y-18,5,3,P.w3);IB.O(g,x,y-19,3,2,P.w4);
+    for(const dx of[-10,-5,5,10])IB.PA(g,[[x+dx,y-6],[x+dx-1,y-13],[x+dx+1,y-13]],P.w4);
+    IB.PA(g,[[x-1,y-17],[x+1,y-17],[x+5,y-7],[x-5,y-7]],'rgba(120,170,220,0.7)');
+  });
+  prop('flowerbed',(g,x,y)=>{IB.O(g,x,y-3,10,4,P.b2);IB.O(g,x,y-4,8,3,P.g2);
+    const fl=[P.rd3,P.y3,P.wht,P.mn2];for(let i=0;i<6;i++){const a=i*1.05;IB.O(g,x+Math.cos(a)*5,y-4+Math.sin(a)*2,1.4,1.2,fl[i%4]);}});
+  prop('water_tower',(g,x,y)=>{
+    IB.PA(g,[[x-9,y],[x-5,y-22],[x-4,y-22],[x-8,y]],P.m2);IB.PA(g,[[x+9,y],[x+5,y-22],[x+4,y-22],[x+8,y]],P.m2);
+    IB.P(g,x-7,y-9,14,1,P.m3);IB.P(g,x-6,y-16,12,1,P.m3);
+    IB.P(g,x-11,y-38,22,16,P.gr3);IB.P(g,x-11,y-38,22,3,P.gr4);IB.P(g,x-11,y-25,22,2,P.gr1);
+    IB.PA(g,[[x-12,y-38],[x,y-46],[x+12,y-38]],P.r2);
+  });
+  prop('chim_big',(g,x,y)=>{
+    for(let i=0;i<7;i++){const y0=y-8-i*8,w=7-i*0.5;IB.P(g,Math.round(x-w),y0-8,Math.round(w*2),8,i%2?P.wht:P.rd2);}
+    IB.P(g,x-10,y-3,20,3,P.gr1);IB.P(g,x-8,y-56,16,3,P.rd3);
+  });
+  prop('crane_p',(g,x,y)=>{
+    IB.P(g,x-6,y-34,12,34,P.y2);IB.P(g,x-6,y-34,4,34,P.y3);
+    IB.P(g,x-4,y-38,26,5,P.y3);g.strokeStyle=P.b2;g.lineWidth=1;g.beginPath();g.moveTo(x+22,y-34);g.lineTo(x+30,y-8);g.stroke();
+    IB.P(g,x+26,y-11,8,7,P.gr2);IB.P(g,x-5,y-30,8,5,P.b3);
+  });
+  prop('silo',(g,x,y)=>{
+    IB.P(g,x-8,y-26,16,26,P.gr4);IB.P(g,x-8,y-26,4,26,P.gr3);
+    IB.O(g,x,y-27,8,4,P.gr2);IB.P(g,x-8,y-16,16,1,P.gr1);IB.P(g,x-8,y-8,16,1,P.gr1);
+  });
+  prop('poplar',(g,x,y)=>{
+    IB.P(g,x-2,y-16,4,16,P.b2);IB.P(g,x-1,y-16,1,16,P.b1);
+    for(let i=0;i<4;i++){const w=7-i,yy=y-16-i*11;IB.O(g,x,yy+4,w,w*0.9,i%2?P.g2:P.g3);}
+    IB.O(g,x,y-58,3,5,P.g4);
+  });
+  prop('birch',(g,x,y)=>{
+    IB.P(g,x-2,y-18,4,18,P.c4);IB.P(g,x-1,y-18,1,18,P.wht);
+    for(let i=0;i<5;i++)IB.P(g,x-2,y-4-i*3.2,4,2,P.gr1);
+    IB.O(g,x,y-32,11,10,P.g3);IB.O(g,x-5,y-36,8,7,P.g4);IB.O(g,x+5,y-35,7,6,P.g5);IB.O(g,x,y-40,6,5,P.g6);
+  });
+  prop('deer',(g,x,y)=>{
+    IB.O(g,x-1,y-5,9,4,P.sa2);IB.P(g,x-7,y-8,6,5,P.sa3);IB.P(g,x+5,y-14,4,7,P.sa2);
+    IB.P(g,x-8,y-3,2,3,P.b2);IB.P(g,x-3,y-3,2,3,P.b2);IB.P(g,x+2,y-3,2,3,P.b2);IB.P(g,x+5,y-3,2,2,P.b2);
+    IB.P(g,x+8,y-15,1,5,P.b2);g.strokeStyle=P.b2;g.lineWidth=1;g.beginPath();g.moveTo(x+8,y-15);g.lineTo(x+6,y-20);g.moveTo(x+9,y-15);g.lineTo(x+11,y-19);g.stroke();
+    IB.P(g,x-9,y-7,1,1,P.d01);
+  });
+  prop('boar',(g,x,y)=>{
+    IB.O(g,x,y-4,10,4,P.gr2);IB.P(g,x-7,y-6,14,4,P.gr1);IB.P(g,x+6,y-9,5,4,P.gr2);
+    IB.P(g,x-7,y-2,2,2,P.b1);IB.P(g,x+3,y-2,2,2,P.b1);
+    IB.P(g,x+9,y-6,2,2,P.b3);IB.P(g,x-8,y-8,4,2,P.gr1);
+  });
+  prop('fox',(g,x,y)=>{
+    IB.O(g,x,y-4,8,3,P.r3);IB.P(g,x-6,y-6,6,3,P.r2);IB.PA(g,[[x+4,y-9],[x+9,y-6],[x+4,y-4]],P.r3);
+    IB.P(g,x-6,y-2,2,2,P.d01);IB.P(g,x+1,y-2,2,2,P.d01);
+    IB.P(g,x-5,y-9,2,3,P.r2);IB.O(g,x-4,y-4,3,2,P.wht);
+  });
+  prop('umbrella',(g,x,y)=>{
+    IB.P(g,x-1,y-22,2,22,P.b3);IB.PA(g,[[x-14,y-20],[x,y-32],[x+14,y-20]],P.rd2);
+    IB.PA(g,[[x-14,y-20],[x-7,y-26],[x,y-20]],P.wht);IB.PA(g,[[x+7,y-26],[x+14,y-20],[x+7,y-20]],P.wht);
+    IB.P(g,x,y-35,1,3,P.b3);
+  });
+  prop('carousel',(g,x,y)=>{
+    IB.O(g,x,y-2,14,5,P.gr2);IB.P(g,x-1,y-26,2,24,P.y2);
+    g.strokeStyle=P.y2;g.lineWidth=1;g.beginPath();g.moveTo(x-12,y-17);g.lineTo(x,y-26);g.lineTo(x+12,y-17);g.stroke();
+    IB.P(g,x-12,y-17,2,12,P.rd3);IB.P(g,x+10,y-17,2,12,P.b3);IB.O(g,x,y-28,3,3,P.rd3);
+  });
   /* ВХІД У МЕТРО (поверхня): пілон з КРАСНИМ знаком-буквою М (як логотип КМЗ),
      сходи вниз з перилами, жовта підсвітка — видно здалеку */
   prop('metro_m',(g,x,y)=>{
@@ -323,6 +397,23 @@ IB.SPR = (function(){
   mkCat('dacha1',2,2,52,3,3,P.b4,P.c4,P.b3,P.d02,P.y3,{roofTile:P.t2,skip:0.2});
   mkCat('dacha2',2,2,46,3,3,P.r3,P.r4,P.r2,P.d02,P.y3,{roofTile:P.t3,skip:0.22});
   mkCat('dacha3',2,2,58,4,3,P.g5,P.g6,P.g4,P.d02,P.y3,{roofTile:P.t1,skip:0.2});
+  /* БАТЧ 17 v3.5: районні категорії — процедурні фолбеки (справжні PNG в assets/) */
+  mkCat('towerO',3,3,240,3,26,P.gr5,P.gr4,P.gr3,P.d02,P.y3,{cor:P.wht,vent:1});
+  mkCat('panelW',3,3,180,4,17,P.c2,P.c3,P.c1,P.d02,P.y3,{cor:P.c4,vent:1});
+  mkCat('podilA',2,2,40,2,2,P.y2,P.y3,P.y1,P.d02,P.y3,{roofTile:P.t2,skip:0.2});
+  mkCat('podilB',2,2,50,2,3,P.r3,P.r4,P.r2,P.d02,P.y3,{roofTile:P.t3,skip:0.2});
+  mkCat('podilC',3,2,48,3,3,P.b4,P.c4,P.b3,P.d02,P.y3,{roofTile:P.t2,cor:P.c4});
+  mkCat('univB',4,2,84,4,7,P.r2,P.r3,P.r1,P.d02,P.y3,{cor:P.wht,skip:0.1});
+  mkCat('classicB',3,2,76,4,6,P.c4,P.c3,P.c2,P.d02,P.y3,{cor:P.wht,skip:0.15});
+  mkCat('officeT',3,3,220,4,20,P.b3,P.b4,P.b2,P.d02,P.y3,{cor:P.c4,vent:1});
+  mkCat('govtB',4,2,88,4,6,P.c4,P.wht,P.c3,P.d02,P.y3,{cor:P.wht,skip:0.1});
+  mkCat('mallB',5,3,60,6,4,P.c3,P.c4,P.c2,P.d02,P.y3,{roofTile:P.g4});
+  mkCat('hospB',4,3,90,4,8,P.c4,P.c3,P.c2,P.d02,P.y3,{cor:P.wht,skip:0.08});
+  mkCat('desnT',3,3,240,3,22,P.c3,P.c4,P.c2,P.d02,P.y3,{cor:P.c4,vent:1,skip:0.2});
+  mkCat('rusanT',3,3,180,4,15,P.c2,P.c4,P.c1,P.d02,P.y3,{cor:P.u3,vent:1});
+  mkCat('raildepB',4,2,70,2,3,P.sa2,P.sa3,P.sa1,P.d01,P.y2,{roofTile:P.a2});
+  mkCat('warehB',4,3,52,2,3,P.a2,P.a3,P.a1,P.d01,P.y2,{roofTile:P.a1});
+  mkCat('marketB',5,3,50,2,3,P.r3,P.r4,P.r2,P.d02,P.y3,{roofTile:P.t2});
 
   /* ---------------- ZOMBIES (Kenney palette) + контур ---------------- */
   /* темний контур навколо силуету — читабельність на дрібному маштабі */

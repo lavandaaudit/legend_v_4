@@ -9,7 +9,9 @@ IB.CAMW=480;IB.CAMH=336;
    адмінки 4x2/4x3, заводи 4x3 — усі значно вищі за героя, як у Zombie City HD */
 IB.BLD_H={khrus:88,khrus2:90,panel9:210,panel9b:210,hist2:72,hist2b:74,hist2c:76,hist3:82,admin3:126,admin4:190,shop1:64,shop2:66,factory:92,factory2:112,garage:44,khrus_dmg:86,panel9_dmg:196,hist_ruin:48,dacha1:80,dacha2:74,dacha3:86,
   panel_c1:224,panel_c2:232,panel_c3:248,tower_g:264,fnmarket:92,vill1:92,vill2:78,
-  /* батч 16: райони області */ wood1:64,wood2:60,cottage_b:88,panel_b1:168,panel_b2:184,panel_v1:176};
+  /* батч 16: райони області */ wood1:64,wood2:60,cottage_b:88,panel_b1:168,panel_b2:184,panel_v1:176,
+  /* батч 17 (v3.5): районні категорії — синхрон з PNG */ towerO:300,panelW:216,podilA:64,podilB:76,podilC:72,
+  univB:104,classicB:96,officeT:260,govtB:100,mallB:72,hospB:110,desnT:270,rusanT:210,raildepB:84,warehB:62,marketB:58};
 
 IB.GFX=(function(){
   const P=IB.PAL,M=IB.M;
@@ -882,13 +884,17 @@ IB.GFX=(function(){
   /* ---------- БАТЧ 12: ВЕЛИКА КАРТА-ПЛАН (720x580) — райони, усі позначки з назвами,
      точка маршруту кліком, GPS-лінія, права панель-список об'єктів (DOM у main.js) ---------- */
   /* БАТЧ 16: якорі районів зсунуті (+60,+80 — мапа виросла), + 6 нових районів області */
-  /* БАТЧ 18: якорі районів перераховані під карту 810×900 (центри прямокутників zoneAt) */
+  /* БАТЧ v3.4: якорі нових міст референс-карти (зони 50-68) — у кінці, індекси 0-49 не змінені */
+  const ANCH2=[[132,214],[242,226],[336,145],[272,76],[212,484],[232,564],[372,456],[312,480],[360,644],[378,714],[448,736],[304,772],[776,150],[466,124],[838,380],[768,646],[836,728],[832,810],[836,648]];
+  /* ---- ШЕВЧЕНКІВСЬКИЙ/ПЕЧЕРСЬКИЙ/ГОЛОСІЇВСЬКИЙ... — якорі 10 РАЙОНІВ МІСТА (v3.4) ---- */
+  const RANCH=[[484,248],[500,370],[495,335],[365,335],[435,415],[530,435],[465,580],[640,240],[640,390],[695,500]];
+  const RCOLOR=['#3d6a8f','#7a5aa0','#a08a3a','#3f8a5a','#a06a3a','#a04a4a','#4a8a3a','#5a5a9a','#3a8a8a','#8a4a6a'];
   const ANCH=[[484,248],[500,378],[478,329],[508,366],[504,385],[527,436],[530,418],[531,460],[640,360],[590,390],[695,481],[436,387],[600,350],[177,336],[636,234],
     [517,326],[640,180],[760,300],[325,79],[764,520],[725,304],[629,847],
     [276,150],[474,50],[382,62],[165,221],[774,372],[629,834],
-    [430,330],[369,331],[316,334],[472,458],[470,497],[435,605],[310,580],[531,608],[441,426],[425,260],[745,290],[703,570],[729,662],[543,645],[215,136],[284,696],[324,813],[752,849],[783,645],[380,175],[504,748],[700,750]];
+    [430,330],[369,331],[316,334],[472,458],[470,497],[435,605],[310,580],[531,608],[441,426],[425,260],[745,290],[703,570],[729,662],[543,645],[215,136],[284,696],[324,813],[752,849],[783,645],[380,175],[504,748],[700,750]].concat(ANCH2);
   const LMN={sophia_cath:'СОФІЙСЬКИЙ СОБОР',sophia_bell:'ДЗВІНИЦЯ СОФІЇ',golden_gate:'ЗОЛОТІ ВОРОТА',
-    maidan_col:'МОНУМЕНТ НЕЗАЛЕЖНОСТІ',lachida:'ЛАЧІДА-ВОРОТА',lavra_cath:'УСПЕНСЬКИЙ СОБОР',
+    maidan_col:'МОНУМЕНТ НЕЗАЛЕЖНОСТІ',lachida:'ЛЯДСЬКІ ВОРОТА',lavra_cath:'УСПЕНСЬКИЙ СОБОР',
     lavra_bell:'ЛАВРСЬКА ДЗВІНИЦЯ',lavra_refect:'ТРАПЕЗНА ЛАВРИ',caves_chapel:'ПЕЧЕРИ ЛАВРИ',
     st_andrew:'АНДРІЇВСЬКА ЦЕРКВА',motherland:'БАТЬКІВЩИНА-МАТИ',museum:'МУЗЕЙ ІСТОРІЇ',
     gostyny:'ГОСТИННИЙ ДВІР',samson:'ФОНТАН САМСОН',chapel:'КАПЛИЦЯ СЕЛИЩА ІРПІНЬ',
@@ -897,15 +903,17 @@ IB.GFX=(function(){
   const DSC=['ОБОЛОНЬ','ПОДІЛ','СТАРЕ МІСТО','ХРЕЩАТИК','МАЙДАН','ПЕЧЕРСЬК','ЛАВРА','БАТЬКІВЩИНА','ЛІВИЙ БЕРЕГ','ГІДРОПАРК','ПРОМЗОНА','ВОКАЗАЛ','ДНІПРО','ІРПІНЬ','ТРОЄЩИНА',
     'ВИГУРІВЩИНА','ДЕСНА','БРОВАР. ЛІС','ПУХІВКА','ХАРКІВСЬКИЙ','РОЖНИ','ТРИПІЛЬСЬКА Г.',
     'МОЩУН','ВИШГОРОД','ПЕТРІВЦІ','БУЧА','БРОВАРИ','ТРИПІЛЛЯ',
-    'ШУЛЯВКА','СВЯТОШИН','АКАДЕМ.','ЛИБІДСЬКА','ДЕМІЇВСЬКА','ІПОДРОМ','ВИШНЕВЕ','ГОЛОСІЇВ'];
+    'ШУЛЯВКА','СВЯТОШИН','АКАДЕМ.','ЛИБІДСЬКА','ДЕМІЇВСЬКА','ІПОДРОМ','ВИШНЕВЕ','ГОЛОСІЇВ',
+    /* v3.4: нові міста */
+    'ВОРЗЕЛЬ','КОЦЮБИНСЬКЕ','ГОРЕНКА','МИХ.-РУБЕЖІВКА','П.БОРЩАГІВКА','С.БОРЩАГІВКА','ЖУЛЯНИ','КРЮКІВЩИНА','ГАТНЕ','ЧАБАНИ','ХОТІВ','ТАРАСІВКА','ЗАЗИМ\'Я','СТ.ПЕТРІВЦІ','ТРЕБУХІВ','ЩАСЛИВЕ','ПРОЛІСКИ','ГОРА','ЗЛП БОРИСПІЛЬ'];
   const LMNS={sophia_cath:'СОФІЯ',sophia_bell:'СОФІЯ-ДЗВ',golden_gate:'ЗОЛОТІ ВОРОТА',maidan_col:'МОНУМЕНТ',
-    lachida:'ЛАЧІДА',lavra_cath:'УСПЕНСЬКИЙ',lavra_bell:'ЛАВРА-ДЗВ',lavra_refect:'ТРАПЕЗНА',caves_chapel:'ПЕЧЕРИ',
+    lachida:'ЛЯДСЬКІ В.',lavra_cath:'УСПЕНСЬКИЙ',lavra_bell:'ЛАВРА-ДЗВ',lavra_refect:'ТРАПЕЗНА',caves_chapel:'ПЕЧЕРИ',
     st_andrew:'АНДРІЇВСЬКА',motherland:'Б.-МАТИ',museum:'МУЗЕЙ',gostyny:'ГОСТИННИЙ',samson:'САМСОН',chapel:'КАПЛИЦЯ'};
   const STS=n=>n==='МАЙДАН НЕЗАЛЕЖНОСТІ'?'МАЙДАН':n==='КОНТРАКТОВА ПЛОЩА'?'КОНТРАКТОВА':n;
   const MV={mx:0,my:0,s:1,mw:0,mh:0};
   function mapView(){return{mx:MV.mx,my:MV.my,s:MV.s,mw:MV.mw,mh:MV.mh};}
   function poiList(){
-    const W=IB.WORLD,G=IB.G,out={metro:IB.layer==='metro',dist:[],st:[],safe:[],lm:[],tw:[],base:null,rooms:[],blds:[],gas:[],fn:[],stad:[],geo:[],pins:[]};
+    const W=(IB.layer==='interior'&&IB.CWORLD)?IB.CWORLD:IB.WORLD,G=IB.G,out={metro:IB.layer==='metro',dist:[],st:[],safe:[],lm:[],tw:[],base:null,rooms:[],blds:[],gas:[],fn:[],stad:[],geo:[],pins:[]};
     if(!W)return out;
     if(out.metro){
       for(const st of W.stations)out.st.push({x:st.x,y:st.y,n:st.n});
@@ -987,7 +995,9 @@ IB.GFX=(function(){
   }
   function mapPan(dx,dy){MV.px=(MV.px||0)+dx;MV.py=(MV.py||0)+dy;}
   function drawBigMap(g){
-    const W=IB.WORLD,PL=IB.PL,G=IB.G,CW=720,CH=580;
+    /* v3.4: в ІНТЕР'ЄРАХ показуємо КАРТУ МІСТА (CWORLD), а не план кімнати —
+       TAB тепер дозволений всередині будівель */
+    const W=(IB.layer==='interior'&&IB.CWORLD)?IB.CWORLD:IB.WORLD,PL=IB.PL,G=IB.G,CW=720,CH=580;
     g.imageSmoothingEnabled=false;
     g.fillStyle='#07080d';g.fillRect(0,0,CW,CH);
     if(!W)return;
@@ -1027,6 +1037,18 @@ IB.GFX=(function(){
     }
     const fs=7+IB.M.min(3,(z-1)*1.2);
     if(!metroL){
+      /* ---- 10 ОФІЦІЙНИХ РАЙОНІВ МІСТА: великі кольорові плашки (v3.4) ---- */
+      for(let ri=0;ri<IB.RAIONS.length&&ri<RANCH.length;ri++){
+        const[a,b]=RANCH[ri],[x,y]=P(a,b);
+        const nm=IB.RAIONS[ri].n;
+        g.font='bold '+(fs+2)+'px monospace';
+        const tw3=g.measureText(nm).width;
+        g.fillStyle=RCOLOR[ri];g.globalAlpha=0.85;
+        g.fillRect(x-4,y-fs-3,tw3+9,fs+7);
+        g.globalAlpha=1;
+        g.fillStyle='#f4f4f8';
+        g.fillText(nm,x,y+1);
+      }
       /* ---- РАЙОНИ: назви з плашками ---- */
       for(let zi=0;zi<IB.ZONES.length&&zi<ANCH.length;zi++){
         const a=ANCH[zi],[x,y]=P(a[0],a[1]);
@@ -1207,7 +1229,9 @@ IB.GFX=(function(){
     /* ТОЧКА МАРШРУТУ + ЧЕРВОНА ЛІНІЯ НАВІГСАЦЇЇ (батч 15: BFS-маршрут) */
     const way=G.flags.way;
     if(PL){
-      const[px2,py2]=P(PL.x,PL.y);
+      /* v3.4: всередині будівлі показуємо позицію на вулиці біля входу (CPOS) */
+      const pos=(IB.layer==='interior'&&IB.CPOS)?IB.CPOS:PL;
+      const[px2,py2]=P(pos.x,pos.y);
       if(way){
         const[wx2,wy2]=P(way.x,way.y);
         const drawn=drawRoutePath(g,P,170);

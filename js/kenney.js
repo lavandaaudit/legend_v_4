@@ -49,7 +49,10 @@ IB.KENNEY = (function(){
       'fpipe_h','fpipe_valve','fpipe_bend','fpipe_glass','fbox','fdoor',
       'arcade1','arcade_pin','arcade_claw','arcade_dance','arcade_vend','arcade_gam','arcade_air','arcade_bb','arcade_wheel','arcade_cash',
       'barric_win','barric_win2','barric_door','bpipe','bcolumn',
-      'pallet_r','planks_r','awning_r','barr_s','light_d','bench_r','mtn_rock','mtn_rock2','mtn_rock3'];
+      'pallet_r','planks_r','awning_r','barr_s','light_d','bench_r','mtn_rock','mtn_rock2','mtn_rock3',
+      /* батч 17 (v3.5): парки/природа/промисловість/тварини */
+      'gazebo','fountain_b','flowerbed','water_tower','chim_big','crane_p','silo',
+      'poplar','birch','deer','boar','fox','umbrella','carousel'];
     for(const key of NPROPS15){
       const im = I['prop_' + key];
       if(im && im.width){
