@@ -521,14 +521,14 @@ IB.LM = (function(){
     chapel2:{f:'chapel2',pw:170,px:85,py:112},
     chapel3:{f:'chapel3',pw:170,px:85,py:89},
     mm13:{f:'base_vv13',pw:294,px:146,py:150},
-    /* БАТЧ 17 v3.5: нові домінанти (плита = footprint, lmS=1) */
-    vokzal:{f:'vokzal',pw:144,px:104,py:200},
-    zolotoverh:{f:'zolotoverh',pw:128,px:96,py:170},
-    rport:{f:'rport',pw:112,px:88,py:154},
-    vdnh:{f:'vdnh',pw:128,px:96,py:184},
-    aero:{f:'aero',pw:128,px:96,py:158},
-    darn_tec:{f:'darn_tec',pw:144,px:104,py:198},
-    univ:{f:'univ',pw:112,px:96,py:160},
+    /* v4: нові домінанти — спрайти в стилі «Изометричний Київ», газон виміряно slicer-ом */
+    vokzal:{f:'vokzal',pw:261,px:147,py:199},
+    zolotoverh:{f:'zolotoverh',pw:251,px:132,py:199},
+    rport:{f:'rport',pw:231,px:130,py:190},
+    vdnh:{f:'vdnh',pw:232,px:126,py:162},
+    aero:{f:'aero',pw:232,px:143,py:175},
+    darn_tec:{f:'darn_tec',pw:261,px:208,py:309},
+    univ:{f:'univ',pw:232,px:140,py:124},
   };
   for(const k in LMIMG){
     const cfg=LMIMG[k], d=BIG[k];

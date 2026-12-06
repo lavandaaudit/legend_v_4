@@ -270,7 +270,8 @@ IB.MAIN=(function(){
     $('bar-hu').style.width=Math.round(IB.clamp(p.hu,0,100))+'%';
     $('bar-wa').style.width=Math.round(IB.clamp(p.wa,0,100))+'%';
     const z=W.zoneAt(p.x,p.y);
-    const zn=W.zoneName(z);
+    const rz=W.raionOfZone?W.raionOfZone(z):-1;
+    const zn=W.zoneName(z)+(rz>=0&&IB.RAIONS[rz]?' • '+IB.RAIONS[rz].n:'');
     if(hud.loc!==zn){hud.loc=zn;$('hud-loc').textContent=zn;}
     const day='ДЕНЬ '+G.day;
     if(hud.day!==day){hud.day=day;$('hud-day').childNodes[0].nodeValue=day+' ';}
@@ -516,7 +517,7 @@ IB.MAIN=(function(){
     MAIN.muzzleT=Math.max(0,MAIN.muzzleT-dt);
     /* вхід */
     if(IB.Input.consume('tab')){
-      if(IB.layer==='interior'&&!(IB.INT&&IB.INT.base)){IB.toast('КАРТА НЕДАВНА ВСЕРЕДИНІ • E НА ДВЕРЯХ — ВИЙТИ','red');return;}
+      /* v3.4: КАРТУ ТЕПЕР МОЖНА ПЕРЕГЛЯДАТИ І ВСЕРЕДИНІ БУДИНКІВ (фін «стіна перед входом» квесту) */
       if(mode==='game'){mode='map';show('bigmap',true);
         const mt=$('map-title');
         let vz=0;for(const k in IB.G.visited)if(IB.G.visited[k])vz++;

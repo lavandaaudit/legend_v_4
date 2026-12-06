@@ -274,7 +274,8 @@ IB.SYS={
     IB.cam.x=p.x;IB.cam.y=p.y;
     IB.AUDIO.sfx('door');
     const st2=IB.bldState(bi);
-    IB.banner(IB.WORLD.zoneName());
+    const bzn=IB.WORLD.zoneAt(p.x,p.y),brz=IB.WORLD.raionOfZone?IB.WORLD.raionOfZone(bzn):-1;
+    IB.banner(IB.WORLD.zoneName(bzn)+(brz>=0&&IB.RAIONS[brz]?' • '+IB.RAIONS[brz].n:''));
     if(!st2.cleared&&alive>0)IB.toast('ЗАРАЖЕНІ ВСЕРЕДИНІ: '+alive+' • ЗАЧИСТИ ПОВЕРХ!','red');
     else if(st2.cleared)IB.toast('БУДІВЛЯ ЗВІЛЬНЕНА • ТИХО І БЕЗПЕЧНО (30-40 ХВ)','gold');
     IB.SYS.save();
@@ -980,7 +981,7 @@ IB.SYS={
       if(IB.INT&&IB.CPOS&&IB.layer==='interior'){p={x:IB.CPOS.x,y:IB.CPOS.y,hp:p.hp,st:p.st,hu:p.hu,wa:p.wa,inv:p.inv,batt:p.batt,kills:p.kills,alive:p.alive};}
       const cars=IB.WORLD.cars.map(c=>({mdl:c.mdl,x:c.x,y:c.y,dir:c.dir,fuel:c.fuel,hp:c.hp,broken:c.broken,drivable:c.drivable,looted:c.looted}));
       localStorage.setItem('ibonarium_kyiv_save',JSON.stringify({
-        v:5,day:G.day,t:G.t,mi:G.mi,mdone:G.mdone,flags:G.flags,stash:G.stash,visited:G.visited,deaths:G.deaths,   /* v5 — гео-перегенерація: справжня мапа 810x900, старі сейви несумісні */
+        v:6,day:G.day,t:G.t,mi:G.mi,mdone:G.mdone,flags:G.flags,stash:G.stash,visited:G.visited,deaths:G.deaths,   /* v6 — v3.4: всі райони + нові міста, старі сейви несумісні */
         wx:{type:IB.WX.type,t:IB.WX.t},
         layer:IB.layer||'city',             /* де ти був: на поверхні чи в метро */
         lootedM:IB.layer==='metro'&&IB.MWORLD?IB.MWORLD.props.filter(pr=>pr.looted).map(pr=>pr.id):[],
@@ -996,7 +997,7 @@ IB.SYS={
   load(){
     let d=null;
     try{d=JSON.parse(localStorage.getItem('ibonarium_kyiv_save'));}catch(e){}
-    if(!d||d.v!==4)return false;   /* v4 — мапа області (батч 16); старі v2/v3 — зсув контенту, не читаємо */
+    if(!d||d.v!==6)return false;   /* v6 — мапа v3.4 (усі райони + 19 нових міст); v4/v5 — старша геометрія, не читаємо */
     IB.initEnts();
     const G=IB.G,p=IB.PL;
     G.day=d.day;G.t=d.t;G.mi=d.mi;G.mdone=d.mdone||[];G.flags=d.flags||{};G.stash=d.stash||{};G.visited=d.visited||{};G.deaths=d.deaths||0;G.ending=false;

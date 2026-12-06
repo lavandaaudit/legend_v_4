@@ -1,4 +1,4 @@
-/* IBONARIUM KYIV — world.js (ГЕО-ПЕРЕГЕНЕРАЦІЯ v3.5: РАЙОННІ АСЕТИ + ПАРКИ + РОЗШИРЕННЯ)
+/* IBONARIUM KYIV — world.js (ГЕО-ПЕРЕГЕНЕРАЦІЯ v3.6: СУЦІЛЬНИЙ КИЇВ — місто без порожніх полів, нові спрайти домінант)
    Мапа 870x960. v3.5:
    • 16 НОВИХ РАЙОННИХ КАТЕГОРІЙ будівель (towerO/panelW — Оболонь, podilA/B/C — Поділ,
      univB/classicB — Шевченківський, officeT/govtB — Печерськ, mallB — Святошин,
@@ -580,12 +580,40 @@ IB.buildWorld=function(){
     if(x>=806&&x<868&&y>=696&&y<760)return 66;    /* Проліски */
     if(x>=798&&x<868&&y>=766&&y<856)return 67;    /* Гора */
     if(x>=802&&x<868&&y>=600&&y<692)return 68;    /* АЕРОПОРТ БОРИСПІЛЬ • ЗЛП */
+    /* ---- v4: СУЦІЛЬНЕ МІСТО — кишеньки всередині міської межі беруть НАЙБЛИЖЧИЙ міський район ----
+       (справжній Київ — суцільна забудова; «поля» лишаються тільки за міською межею) ---- */
+    if(y>=186&&y<712){
+      const rb=dC(y)-dW(y)-1,lb=dC(y)+dW(y)+1;
+      if(x>=286&&x<=rb)return nearestCityZone(x,y);
+      if(x>lb&&x<812&&nearestCityZone(x,y)>=0)return nearestCityZone(x,y);
+    }
     /* ---- фолбеки області: більше не «гола трава» і не чужі назви ---- */
     if(x<250)return y<430?13:49;                  /* Ірпінь-ліс на пн-заході, далі поля */
     if(x>=742)return y<440?17:49;                 /* Броварські ліси на пн-сході, далі поля */
     if(y>=700&&x<438)return 49;                   /* пд-західні поля (Боярка/Гатне/Тарасівка вище) */
     if(y>=806&&x>=666)return 48;
     return 49;
+  }
+  /* v4: прямокутники міських зон для «сшивання» кишеньок (правий + лівий берег) */
+  const CITY_RECTS=[
+    [438,192,530,304,0],[466,352,534,404,1],[462,296,494,362,2],[493,352,514,380,3],[488,372,520,398,4],
+    [502,388,578,484,5],[570,484,598,516,5],[504,484,570,510,5],[500,298,534,354,15],[494,296,534,304,0],
+    [412,364,460,414,11],[402,398,504,456,36],[398,288,462,372,28],[336,288,402,374,29],[288,292,340,380,30],
+    [440,436,504,486,31],[436,474,504,526,32],[398,534,474,676,33],[382,226,468,294,37],
+    [578,184,694,288,14],[580,288,700,432,8],[700,288,726,426,8],[626,426,764,536,10],[764,426,800,466,10],
+    [726,466,806,574,19],[726,574,806,630,19],[656,516,750,624,39],[684,616,738,708,40],[696,240,794,334,38],
+    [340,288,398,294,29],[288,380,340,392,30],[468,304,494,352,2],[460,372,490,398,1]
+  ];
+  function nearestCityZone(x,y){
+    let bd=1e9,bz=-1;
+    for(const r of CITY_RECTS){
+      const dx=x<r[0]?r[0]-x:(x>r[2]?x-r[2]:0);
+      const dy=y<r[1]?r[1]-y:(y>r[3]?y-r[3]:0);
+      const d=dx+dy;
+      if(d<bd){bd=d;bz=r[4];}
+    }
+    if(bd<=26)return bz;
+    return -1;
   }
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)zone[idx(x,y)]=zoneAt(x,y);
 
@@ -764,9 +792,22 @@ IB.buildWorld=function(){
     towerO:1,panelW:2,podilA:2,podilB:2,podilC:1,univB:1,classicB:2,officeT:1,govtB:1,mallB:1,hospB:1,desnT:2,rusanT:2,raildepB:1,warehB:1,marketB:1};
   const GAS_RECTS=[{x:458,y:236,w:7,d:6},{x:638,y:348,w:7,d:6},{x:653,y:223,w:7,d:6},{x:148,y:298,w:7,d:6},{x:753,y:513,w:7,d:6},{x:723,y:308,w:7,d:6},{x:316,y:588,w:7,d:6},{x:766,y:373,w:7,d:6},{x:490,y:78,w:7,d:6},{x:214,y:470,w:7,d:6},{x:816,y:666,w:7,d:6}];
   const blds=[];
+  /* v4: ЗАХИСТ КВЕСТУ «НЕДОСТАВЛЕНІ» — листи і схованки авторів не перекриваємо будівлями */
+  const MAIL_SAFE=[];
+  if(IB.MAILZ)for(const l of IB.MAILZ){
+    MAIL_SAFE.push([l.x,l.y]);
+    if(l.sx!==undefined)MAIL_SAFE.push([l.sx,l.sy]);
+  }
   function keepOut(x,y,w,d){
     if(x+w>438&&x<456&&y+d>312&&y<328)return true;
     for(const gr of GAS_RECTS){if(x+w>gr.x-1&&x<gr.x+gr.w+1&&y+d>gr.y-1&&y<gr.y+gr.d+1)return true;}
+    for(const ms of MAIL_SAFE){if(x+w>ms[0]-3&&x<ms[0]+4&&y+d>ms[1]-3&&y<ms[1]+4)return true;}
+    return false;
+  }
+  /* v4: пропси не можна класти на листи/схованки квесту */
+  function nearMail(x,y,r){
+    r=r||2;
+    for(const ms of MAIL_SAFE){if(M.abs(x-ms[0])<=r&&M.abs(y-ms[1])<=r)return true;}
     return false;
   }
   function nearRoadOrWater(x,y,w,d){
@@ -795,7 +836,7 @@ IB.buildWorld=function(){
     return b;
   }
   function lootProp(x,y){
-    if(!inb(x,y)||blk[idx(x,y)])return;
+    if(!inb(x,y)||blk[idx(x,y)]||nearMail(x,y))return;
     const t=ter[idx(x,y)];
     if(t===T.water||t===T.road)return;
     const r=hsh(x,y,60);
@@ -813,14 +854,14 @@ IB.buildWorld=function(){
     }
     const cx2=(x0+w/2)|0,cy2=(y0+d/2)|0;
     const r=hsh(cx2,cy2,61);
-    if(r<0.75&&inb(cx2,cy2)&&!blk[idx(cx2,cy2)])prop('bench',cx2,cy2,{s:1});
-    if(r<0.55&&inb(cx2-2,cy2)&&!blk[idx(cx2-2,cy2)]){
+    if(r<0.75&&inb(cx2,cy2)&&!blk[idx(cx2,cy2)]&&!nearMail(cx2,cy2))prop('bench',cx2,cy2,{s:1});
+    if(r<0.55&&inb(cx2-2,cy2)&&!blk[idx(cx2-2,cy2)]&&!nearMail(cx2-2,cy2)){
       const tw=hsh(cx2,cy2,62);
       prop(tw<0.30?'tree_o':tw<0.50?'tree_o2':tw<0.66?'tree_b':tw<0.80?'tree_big':tw<0.90?'tree_a':'tree_p',cx2-2,cy2,{s:0});
     }
     if(r<0.62&&inb(cx2+2,cy2)&&!blk[idx(cx2+2,cy2)])prop('bush',cx2+2,cy2,{s:0});
     if(r>0.66&&(z===0||z===1||z===8||z===14)&&inb(cx2,cy2-1)&&!blk[idx(cx2,cy2-1)]){prop('swing',cx2,cy2-1,{s:1});prop('slide',cx2+1,cy2-1,{s:1});}
-    if(r>0.52&&inb(x0,cy2)&&!blk[idx(x0,cy2)])prop('dumpster',x0,cy2,{s:1,loot:'dumpster'});
+    if(r>0.52&&inb(x0,cy2)&&!blk[idx(x0,cy2)]&&!nearMail(x0,cy2))prop('dumpster',x0,cy2,{s:1,loot:'dumpster'});
   }
   function district(x0,y0,x1,y1,z,cats,dens){
     for(let gy=y0;gy<y1-7;gy+=8)for(let gx=x0;gx<x1-7;gx+=8){
@@ -936,10 +977,59 @@ IB.buildWorld=function(){
     [445,16,525,88,23,['panel_v1','vill1','cottage_b','wood1'],0.82],
     [345,32,418,94,24,['vill1','vill2','cottage_b'],0.8],
     [328,112,432,238,47,['wood1','wood2','vill2'],0.45],
+    /* v4: діри, що лишились — Позняки та Видубичі */
+    [656,516,750,624,39,['rusanT','panel_c1','panel9b','khrus','panel9','shop2','shop1'],0.94],
+    [566,482,600,518,5,['khrus','panel9b','shop1','admin3'],0.9],
   ];
   for(const d of DIST)district(d[0],d[1],d[2],d[3],d[4],d[5],d[6]);
   /* ДОБИВКА: друга прохідка зі зсувом сітки — у кварталах не лишається порожніх клітинок */
   for(const d of DIST)district(d[0]+4,d[1]+4,d[2]+4,d[3]+4,d[4],d[5],d[6]*0.72);
+  /* ---- v4: ФІНАЛЬНА ПРОХІДКА СУЦІЛЬНОСТІ — кожен блок міської зони отримує забудову ----
+     (усуває «поля» між районними прямокутниками: справжній Київ без пусток) */
+  const ZCATS={
+    0:['towerO','panelW','panel9','panel9b','khrus','khrus2','shop1','panel9_dmg'],
+    1:['podilC','podilA','podilB','hist2','shop1','shop2'],
+    2:['hist2','hist3','classicB','univB','podilB','admin3','hist2b','khrus'],
+    3:['admin4','admin3','shop2'],4:['admin4','admin3','shop1'],
+    5:['officeT','govtB','admin3','classicB','khrus','panel9b','shop1'],
+    8:['panel_c1','panel_c2','tower_g','panel9','rusanT','khrus','shop2'],
+    10:['factory','factory2','warehB','marketB','garage','factory2'],
+    11:['admin3','raildepB','factory','garage','hist_ruin'],
+    14:['desnT','panel_c1','panel_c2','khrus','panel9','shop1'],
+    15:['retroA','retroB','retroC','retroD','retroE','shop1'],
+    19:['towerb1','towerb2','bhouse1','bhouse2','admin3','shop2'],
+    28:['panel9','classicB','univB','khrus','factory2','admin3','shop1'],
+    29:['mallB','panel9b','panel9','khrus','admin3','shop2','khrus2'],
+    30:['panel9','khrus2','panel9b','admin4','shop1'],
+    31:['admin4','panel9b','officeT','panel9','shop2'],
+    32:['khrus','panel9','hospB','shop1','khrus2'],
+    33:['panel9b','khrus','shop1'],
+    36:['panel9','khrus','raildepB','admin3','shop1','khrus2'],
+    37:['panel9b','khrus','hist3','shop1'],
+    38:['desnT','panel9','panel_c1','shop1','khrus'],
+    39:['rusanT','panel_c1','panel9b','khrus','panel9','shop2','shop1'],
+    40:['vill1','vill2','dacha2','khrus','shop1'],
+  };
+  for(let gy=186;gy<704;gy+=8)for(let gx=286;gx<802;gx+=8){
+    const zc2=zone[idx(M.min(W-1,gx+3),M.min(H-1,gy+3))];
+    const cats2=ZCATS[zc2];
+    if(!cats2)continue;
+    district(gx,gy,gx+8,gy+8,zc2,cats2,0.62);
+  }
+  /* ---- v4: МІСЬКЕ ПОВЕРХНЕВЕ ПОКРИТТЯ — жодної голої трави в міських кварталах ----
+     парки/ліси (GOL/FEO/GPK) не чіпаємо — вони справжні зелені зони */
+  for(let y=186;y<712;y++)for(let x=286;x<810;x++){
+    const i=idx(x,y);
+    const t=ter[i];
+    if(t!==T.grass&&t!==T.field)continue;
+    if(blk[i]||inPark(x,y))continue;
+    const zc3=zone[i];
+    if(ZCATS[zc3]===undefined)continue;
+    if(zc3===33||zc3===40){if(hsh(x,y,910)<0.42)ter[i]=T.dirt;else ter[i]=T.sidewalk;}
+    else if(zc3===2||zc3===3||zc3===4||zc3===1)ter[i]=T.pave;
+    else ter[i]=hsh(x,y,909)<0.55?T.sidewalk:T.pave;
+    vrn[i]=0;
+  }
   /* села: ґрунтові вулички + хати вздовж */
   function village(x0,y0,x1,y1,z,cat1,cat2){
     for(let gy=y0;gy<y1;gy+=7)HR(gy,gy+1,x0,x1,drt);
@@ -1072,11 +1162,11 @@ IB.buildWorld=function(){
       const ii2=idx(xx,yy);
       if(blk[ii2]===0&&(ter[ii2]===T.grass||ter[ii2]===T.dirt||ter[ii2]===T.sidewalk))ter[ii2]=T.pave;
     }
-    if(inb(dx,dy+1)&&blk[idx(dx,dy+1)]===0)prop('doormat',dx,dy+1,{s:0});
-    if(inb(dx-2,dy+1)&&blk[idx(dx-2,dy+1)]===0&&hsh(dx,dy,7715)<0.5)prop('bench',dx-2,dy+1,{s:1});
-    if(inb(dx+2,dy+1)&&blk[idx(dx+2,dy+1)]===0&&hsh(dx,dy,7716)<0.55)prop('lamp_b',dx+2,dy+1,{s:1});
-    if(inb(dx+1,dy+1)&&blk[idx(dx+1,dy+1)]===0&&hsh(dx,dy,7717)<0.3)prop('pallet_r',dx+1,dy+1,{s:0});
-    if(inb(dx-1,dy+1)&&blk[idx(dx-1,dy+1)]===0&&hsh(dx,dy,7718)<0.25)prop('crate',dx-1,dy+1,{s:1,loot:'crate'});
+    if(inb(dx,dy+1)&&blk[idx(dx,dy+1)]===0&&!nearMail(dx,dy+1))prop('doormat',dx,dy+1,{s:0});
+    if(inb(dx-2,dy+1)&&blk[idx(dx-2,dy+1)]===0&&hsh(dx,dy,7715)<0.5&&!nearMail(dx-2,dy+1))prop('bench',dx-2,dy+1,{s:1});
+    if(inb(dx+2,dy+1)&&blk[idx(dx+2,dy+1)]===0&&hsh(dx,dy,7716)<0.55&&!nearMail(dx+2,dy+1))prop('lamp_b',dx+2,dy+1,{s:1});
+    if(inb(dx+1,dy+1)&&blk[idx(dx+1,dy+1)]===0&&hsh(dx,dy,7717)<0.3&&!nearMail(dx+1,dy+1))prop('pallet_r',dx+1,dy+1,{s:0});
+    if(inb(dx-1,dy+1)&&blk[idx(dx-1,dy+1)]===0&&hsh(dx,dy,7718)<0.25&&!nearMail(dx-1,dy+1))prop('crate',dx-1,dy+1,{s:1,loot:'crate'});
   }
 
   /* ============ 12. АЗС ============ */
