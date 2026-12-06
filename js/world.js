@@ -13,7 +13,7 @@
    • Область: Вишгород з греблею/ГЕС, Нові Петрівці, Пухівка, Мощун, Гостомель з АЕРОПОРТОМ,
      Буча, Ірпінь, Вишневе, Боярка, Васильків на Стугні, Українка з ТЕС, Трипілля з горою.
    • Мости (справжні): Північний, Подільський, Гаванський (залізничний), Метро, Патона, Південний.
-   • Метро: 3 справжні лінії (Червона/Синя/Зелена), 48 станцій, пересадки Майдан (Ч+С) і Палац Спорту (С+З).
+   • Метро: 3 справжні лінії (Червона/Синя/Зелена), 49 станцій (нова — Теличка), пересадки Майдан (Ч+С) і Палац Спорту (С+З).
    • Порожніх місць немає: міські зони заливаються будівлями/дворами, ліси — густими деревами,
      позамісто — полями і лісом. */
 IB.TER={grass:0,park:1,field:2,sidewalk:3,pave:4,cobble:5,concrete:6,plaza:7,rubble:8,dirt:9,sand:10,rail:11,water:12,road:13,
@@ -129,7 +129,7 @@ IB.buildWorld=function(){
     if(!inb(x,y))continue;const q=((x-cx)/rx)**2+((y-cy)/ry)**2;
     if(q<=1){const i=idx(x,y);if(ter[i]!==T.water){ter[i]=T.water;vrn[i]=0;}}}}
   lake(376,150,20,7);lake(388,182,22,7);lake(378,213,20,6);            /* ланцюг Пущі-Водиці */
-  lake(320,82,13,6);                                                   /* озеро Пухівське */
+  lake(320,88,13,5);                                                   /* озеро Пухівське (під каплицею — не на ній) */
   lake(514,256,11,5);                                                  /* Вербне (Оболонь) */
   lake(545,455,9,5);                                                   /* Тельбіна (Печерськ) */
   lake(700,552,15,7);                                                  /* Вирлиця (Позняки) */
@@ -177,6 +177,24 @@ IB.buildWorld=function(){
       elev[i]=1+M.round((1-M.abs(dd)/5)*2);
       if(M.abs(dd)<=1)ter[i]=T.rock;
     }
+  }
+  /* ---- ЕРОЗІЯ ПАГОРБІВ (фікс прохідності): плавні переходи 0-1-2-3.
+     Раніше були різкі обриви 0→2/3 (Старе місто, Хрещатик, Печерськ, Лавра,
+     кінці мостів) — гравець «упирався» в невидиму стіну і не міг пройти ---- */
+  for(let pass=0;pass<3;pass++){
+    const e2=new Uint8Array(elev);
+    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+      const i=idx(x,y);
+      if(ter[i]===T.water)continue;
+      let m2=elev[i];
+      for(const[ddx,ddy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+        const j=idx(x+ddx,y+ddy);
+        if(ter[j]===T.water)continue;
+        m2=M.min(m2,elev[j]+1);
+      }
+      e2[i]=m2;
+    }
+    elev.set(e2);
   }
 
   /* ============ 5. РЕЛЬСИ ============ */
@@ -362,7 +380,7 @@ IB.buildWorld=function(){
     if(x>=526&&x<=562&&y>=208&&y<=342)return 9;   /* Труханів */
     if(x>=562&&x<=648&&y>=383&&y<=450)return 9;   /* Долобецький */
     if(x>=578&&x<=606&&y>=456&&y<=512)return 9;   /* Венеціанський */
-    if(x>=493&&x<524&&y>=352&&y<380)return 3;     /* Хрещатик */
+    if(x>=493&&x<514&&y>=352&&y<380)return 3;     /* Хрещатик */
     if(x>=488&&x<520&&y>=372&&y<398)return 4;     /* Майдан */
     if(x>=398&&x<462&&y>=288&&y<372)return 28;    /* Шулявка • КПІ */
     if(x>=462&&x<494&&y>=296&&y<362)return 2;     /* Старе місто */
@@ -783,9 +801,9 @@ IB.buildWorld=function(){
     ['ship_cargo',652,590,{s:0}],['boat_tug',648,600,{s:0}],['buoy',612,300,{s:0}],['buoy',630,420,{s:0}],
     ['buoy',618,520,{s:0}],['boat_row',600,430,{s:0}],['buoy',570,250,{s:0}],
     ['planks_r',374,150,{s:0}],['planks_r',374,152,{s:0}],['pallet_r',378,182,{s:0}],['boat_row',372,183,{s:0}],
-    ['well',316,80,{s:1,loot:'well'}],['kiosk',308,78,{s:1,loot:'crate'}],['bench',317,77,{s:1}],['bench',314,82,{s:1}],
-    ['boat_row2',318,82,{s:0}],['boat_fish',324,84,{s:0}],['fence',306,84,{s:0}],['fence',307,84,{s:0}],
-    ['lamp_b',309,74,{s:1}],['cache',300,82,{s:1,loot:'cache'}],
+    ['well',314,66,{s:1,loot:'well'}],['kiosk',306,64,{s:1,loot:'crate'}],['bench',315,63,{s:1}],['bench',312,68,{s:1}],
+    ['boat_row2',316,86,{s:0}],['boat_fish',322,88,{s:0}],['fence',304,70,{s:0}],['fence',305,70,{s:0}],
+    ['lamp_b',307,60,{s:1}],['cache',298,68,{s:1,loot:'cache'}],
     ['well',722,298,{s:1,loot:'well'}],['kiosk',714,296,{s:1,loot:'crate'}],['bench',723,296,{s:1}],
     ['cache',710,306,{s:1,loot:'cache'}],['lamp_b',716,298,{s:1}],
     ['well',270,148,{s:1,loot:'well'}],['bench',272,146,{s:1}],['cache',262,152,{s:1,loot:'cache'}],
@@ -822,8 +840,8 @@ IB.buildWorld=function(){
     if(z===49){if(hsh(x,y,981)<0.6)ter[i]=T.field;continue;}
     if(z===0||z===1||z===2||z===3||z===4||z===5||z===8||z===10||z===11||z===14||z===15||z===19||z===26||z===28||z===29||z===30||z===31||z===32||z===33||z===34||z===36||z===37||z===38||z===39||z===40||z===42||z===43||z===44||z===45||z===46||z===23){
       const r=hsh(x,y,980);
-      if(r<0.2)ter[i]=T.park;
-      else if(r<0.34)ter[i]=T.dirt;
+      if(r<0.3)ter[i]=T.park;
+      else if(r<0.44)ter[i]=T.dirt;
     }
   }
 
@@ -833,38 +851,38 @@ IB.buildWorld=function(){
     const r=hsh(x,y,808);
     const z=zone[idx(x,y)];
     if(z===35||z===48||z===41){
-      if(r<0.14)prop('pine',x,y,{s:0});
-      else if(r<0.24)prop('tree_s',x,y,{s:0});
-      else if(r<0.30)prop('tree_big',x,y,{s:0});
-      else if(r<0.36)prop('tree_o2',x,y,{s:0});
-      else if(r<0.40)prop('bush',x,y,{s:0});
+      if(r<0.20)prop('pine',x,y,{s:0});
+      else if(r<0.32)prop('tree_s',x,y,{s:0});
+      else if(r<0.42)prop('tree_big',x,y,{s:0});
+      else if(r<0.50)prop('tree_o2',x,y,{s:0});
+      else if(r<0.58)prop('bush',x,y,{s:0});
       continue;
     }
     if(z===47){
-      if(r<0.24)prop('pine',x,y,{s:0});
-      else if(r<0.32)prop('tree_s',x,y,{s:0});
-      else if(r<0.36)prop('tree_o2',x,y,{s:0});
-      else if(r<0.39)prop('bush',x,y,{s:0});
+      if(r<0.30)prop('pine',x,y,{s:0});
+      else if(r<0.42)prop('tree_s',x,y,{s:0});
+      else if(r<0.50)prop('tree_o2',x,y,{s:0});
+      else if(r<0.58)prop('bush',x,y,{s:0});
       continue;
     }
     if(z===17){
-      if(r<0.22)prop('pine',x,y,{s:0});
-      else if(r<0.32)prop('tree_s',x,y,{s:0});
-      else if(r<0.37)prop('tree_o2',x,y,{s:0});
-      else if(r<0.40)prop('bush',x,y,{s:0});
+      if(r<0.28)prop('pine',x,y,{s:0});
+      else if(r<0.40)prop('tree_s',x,y,{s:0});
+      else if(r<0.48)prop('tree_o2',x,y,{s:0});
+      else if(r<0.56)prop('bush',x,y,{s:0});
       continue;
     }
     if(z===13){
-      if(r<0.12)prop('pine',x,y,{s:0});
-      else if(r<0.20)prop('tree_s',x,y,{s:0});
-      else if(r<0.23)prop('tree_big',x,y,{s:0});
-      else if(r<0.26)prop('tree_o2',x,y,{s:0});
-      else if(r<0.28)prop('bush',x,y,{s:0});
+      if(r<0.18)prop('pine',x,y,{s:0});
+      else if(r<0.28)prop('tree_s',x,y,{s:0});
+      else if(r<0.34)prop('tree_big',x,y,{s:0});
+      else if(r<0.42)prop('tree_o2',x,y,{s:0});
+      else if(r<0.48)prop('bush',x,y,{s:0});
       continue;
     }
     if(z===18||z===20||z===22||z===27||z===25||z===40){
-      if(r<0.10){const tw=hsh(x,y,821);prop(tw<0.3?'tree_a':tw<0.6?'tree_b':tw<0.85?'tree_o2':'tree_big',x,y,{s:0});}
-      else if(r<0.14)prop('bush',x,y,{s:0});
+      if(r<0.14){const tw=hsh(x,y,821);prop(tw<0.3?'tree_a':tw<0.6?'tree_b':tw<0.85?'tree_o2':'tree_big',x,y,{s:0});}
+      else if(r<0.20)prop('bush',x,y,{s:0});
       continue;
     }
     if(z===21){
@@ -875,27 +893,46 @@ IB.buildWorld=function(){
       continue;
     }
     if(z===49){
-      if(r<0.035)prop(hsh(x,y,818)<0.5?'tree_o':'tree_p',x,y,{s:0});
+      /* поля області: не порожні — поодинокі дерева, кущі, ГАЇ-КЛУЧКИ */
+      if(r<0.06)prop(hsh(x,y,818)<0.5?'tree_o':'tree_p',x,y,{s:0});
+      else if(r<0.078)prop('bush',x,y,{s:0});
+      else if(r<0.081)prop('mtn_rock3',x,y,{s:1});
+      else if(hsh(x,y,838)<0.022){
+        for(let gy2=-2;gy2<=2;gy2++)for(let gx2=-2;gx2<=2;gx2++){
+          const gx3=x+gx2*2,gy3=y+gy2*2;
+          if(inb(gx3,gy3)&&ter[idx(gx3,gy3)]===T.grass&&!blk[idx(gx3,gy3)]&&hsh(gx3,gy3,839)<0.72)prop(hsh(gx3,gy3,840)<0.5?'pine':'tree_s',gx3,gy3,{s:0});
+        }
+      }
       continue;
     }
     if(z===9||z===12||z===16)continue;
-    const p=(z===5||z===10)?0.05:0.03;
+    const p=(z===5||z===10)?0.07:0.05;
     if(r<p){const tw=hsh(x,y,818);prop(tw<0.38?'tree_o':tw<0.58?'tree_o2':tw<0.72?'tree_b':tw<0.84?'tree_big':tw<0.92?'tree_p':'tree_a',x,y,{s:0});}
-    else if(r<p+0.012)prop('bush',x,y,{s:0});
-    else if(r<p+0.02&&(z===10||z===11))prop('dead',x,y,{s:0});
+    else if(r<p+0.022)prop('bush',x,y,{s:0});
+    else if(r<p+0.03&&(z===10||z===11))prop('dead',x,y,{s:0});
   }
   for(let y=210;y<=340;y++)for(let x=526;x<=562;x+=2){
     if(ter[idx(x,y)]!==T.grass||blk[idx(x,y)])continue;
     const r=hsh(x,y,931);
-    if(r<0.14)prop(hsh(x,y,932)<0.5?'tree_b':'tree_a',x,y,{s:0});
-    else if(r<0.17)prop('bush',x,y,{s:0});
+    if(r<0.22)prop(hsh(x,y,932)<0.5?'tree_b':'tree_a',x,y,{s:0});
+    else if(r<0.27)prop('bush',x,y,{s:0});
   }
   for(let y=385;y<=510;y++)for(let x=560;x<=648;x+=2){
     if(!inb(x,y))continue;
     if(zone[idx(x,y)]!==9||ter[idx(x,y)]!==T.grass||blk[idx(x,y)])continue;
     const r=hsh(x,y,933);
-    if(r<0.16)prop(hsh(x,y,934)<0.5?'tree_a':'tree_o2',x,y,{s:0});
-    else if(r<0.2)prop('bush',x,y,{s:0});
+    if(r<0.24)prop(hsh(x,y,934)<0.5?'tree_a':'tree_o2',x,y,{s:0});
+    else if(r<0.30)prop('bush',x,y,{s:0});
+  }
+  /* вітрозахисні смуги та гаї по полях: жодних порожніх полів */
+  for(let y=8;y<H-8;y+=2)for(let x=8;x<W-8;x+=2){
+    const i2=idx(x,y);
+    if(ter[i2]!==T.field||blk[i2])continue;
+    const z2=zone[i2];
+    if(z2!==49&&z2!==21&&z2!==12&&z2!==17)continue;
+    const nearRoad=[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]].some(([ddx,ddy])=>inb(x+ddx,y+ddy)&&ter[idx(x+ddx,y+ddy)]===T.road);
+    if(nearRoad&&hsh(x,y,845)<0.5)prop('pine',x,y,{s:0});
+    else if(hsh(x,y,846)<0.05)prop(hsh(x,y,847)<0.6?'tree_o2':'tree_b',x,y,{s:0});
   }
   for(let y=6;y<H-6;y+=5)for(let x=6;x<W-6;x+=5){
     if(ter[idx(x,y)]!==T.sidewalk||blk[idx(x,y)])continue;
@@ -929,14 +966,14 @@ IB.buildWorld=function(){
     {x:638,y:238,n:'БУНКЕР ТРОЄЩИНИ',z:'ТРОЄЩИНА'},
     {x:152,y:334,n:'ДАЧА В ІРПНІ',z:'ІРПІНЬ'},
     {x:180,y:362,n:'СЕЛИЩСЬКА ХАТА',z:'ІРПІНЬ'},
-    {x:322,y:88,n:'ХАТА В ПУХІВЦІ',z:'ПУХІВКА'},
+    {x:302,y:70,n:'ХАТА В ПУХІВЦІ',z:'ПУХІВКА'},
     {x:722,y:304,n:'КОТРИЦЯ НА РОЖНАХ',z:'РОЖНИ'},
     {x:615,y:836,n:'СТОЯНКА В ГОРАХ',z:'ТРИПІЛЬСЬКА ГОРА'},
     {x:468,y:455,n:'ПІДВАЛ НА ЛИБІДСЬКІЙ',z:'ЛИБІДСЬКА'},
     {x:458,y:492,n:'КВАРТИРА НА ДЕМІЇВСЬКІЙ',z:'ДЕМІЇВСЬКА'},
     {x:305,y:580,n:'КОТЕДЖ У ВИШНЕВОМУ',z:'ВИШНЕВЕ'},
     {x:486,y:74,n:'НАСОСНА ГЕС',z:'ВИШГОРОД'},
-    {x:700,y:650,n:'ХАТА У БОРТНИЧАХ',z:'БОРТНИЧІ'},
+    {x:718,y:652,n:'ХАТА У БОРТНИЧАХ',z:'БОРТНИЧІ'},
     {x:766,y:384,n:'КВАРТИРА В БРОВАРАХ',z:'БРОВАРИ'},
   ];
   for(const s of safes)prop('cache',s.x,s.y,{s:0,meta:'safe'});
@@ -946,7 +983,7 @@ IB.buildWorld=function(){
     {x:600.5,y:424.5,n:'ОЛЯ — МЕДСЕСТРА',role:'medic'},
     {x:560.5,y:452.5,n:'ПАТОН — ВАРТОВИЙ МОСТУ',role:'guard'},
     {x:630.5,y:330.5,n:'ГАНЯ — ЛІВОБЕРЕЖЖЯ',role:'trader2'},
-    {x:322.5,y:80.5,n:'МІКОЛА — РИБАЛКА З ПУХІВКИ',role:'trader2'},
+    {x:316.5,y:65.5,n:'МІКОЛА — РИБАЛКА З ПУХІВКИ',role:'trader2'},
     {x:616.5,y:838.5,n:'ОЛЕКСІЙ — СТОЯНКА В ГОРАХ',role:'camp'},
     {x:307.5,y:588.5,n:'ВАСИЛЬ — ГОСПОДАР З ВИШНЕВОГО',role:'trader2'},
     {x:443.5,y:574.5,n:'ГРИЦЬКО — СТАРТА НА ІПОДРОМІ',role:'camp'},
@@ -995,7 +1032,7 @@ IB.buildWorld=function(){
     carN++;
   }
   addCar('lanos',500,368,0,false,0,0);addCar('skoda',505,373,2,true,35,88);
-  addCar('skoda',538,396,1,true,50,110);addCar('vaz',546,404,0,false,0,0);
+  addCar('skoda',528,400,1,true,50,110);addCar('vaz',546,404,0,false,0,0);
   addCar('truck',668,456,0,true,70,140);addCar('skoda',604,330,0,true,40,90);
   addCar('vaz',148,320,1,true,30,80);addCar('skoda',170,300,1,true,25,75);
   addCar('lanos',196,150,1,true,20,70);
@@ -1051,7 +1088,7 @@ IB.buildWorld=function(){
   for(const s of safes)clearArea(s.x+0.5,s.y+0.5,2.2);
   for(const st of IB.MSTATIONS)clearArea(st.x+0.5,st.y+0.5,2.4);
   for(const gs of GASST)clearArea(gs.x,gs.y+3.8,2.4);
-  clearArea(317.5,81.5,3.0);
+  clearArea(313.5,67.5,3.0);
   for(const p of passages){clearArea(p.a[0]+0.5,p.a[1]+0.5,1.6);clearArea(p.b[0]+0.5,p.b[1]+0.5,1.6);}
   for(const n of npcs)clearArea(n.x,n.y,1.6);
   for(const c of cars)clearArea(c.x,c.y,0.55);
@@ -1062,6 +1099,39 @@ IB.buildWorld=function(){
   }
   for(let yy=318;yy<=320;yy++)for(let xx=445;xx<=448;xx++){const ii=idx(xx,yy);if(inb(xx,yy)){blk[ii]=1;ter[ii]=T.concrete;}}
   for(let xx=444;xx<=451;xx++){const ii=idx(xx,321);if(inb(xx,321))blk[ii]=0;}
+
+  /* ---- ФІНАЛЬНА ПЕРЕВІРКА ПРОХІДНОСТІ: будівлі, двері яких недосяжні (запечатані дворами),
+     стають декорацією без входу — гравець ніколи не бачить двері, до яких не дійти ---- */
+  (function(){
+    const sp={x:467,y:249};
+    const seen=new Uint8Array(W*H);
+    const qq=[[sp.x,sp.y]];seen[idx(sp.x,sp.y)]=1;
+    while(qq.length){
+      const[cx2,cy2]=qq.pop();
+      for(const[ddx,ddy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx2=cx2+ddx,ny2=cy2+ddy;
+        if(!inb(nx2,ny2))continue;
+        const i2=idx(nx2,ny2);
+        if(seen[i2]||blk[i2]!==0)continue;
+        seen[i2]=1;qq.push([nx2,ny2]);
+      }
+    }
+    for(let bi2=blds.length-1;bi2>=0;bi2--){
+      const b=blds[bi2];
+      if(!b.door)continue;
+      let ok=false;
+      for(let yy=b.door.y;yy<=b.door.y+1&&!ok;yy++)for(let xx=b.door.x-1;xx<=b.door.x+1&&!ok;xx++){
+        if(inb(xx,yy)&&seen[idx(xx,yy)])ok=true;
+      }
+      if(!ok){
+        for(let pi2=props.length-1;pi2>=0;pi2--){
+          const p2=props[pi2];
+          if(p2.bld===bi2||(p2.meta==='enter'&&(p2.x|0)===b.door.x&&(p2.y|0)===b.door.y))props.splice(pi2,1);
+        }
+        delete b.door;delete b.floors;
+      }
+    }
+  })();
 
   /* ============ 18. МІНІКАРТА ============ */
   const mm=IB.mk(W,H);const g=mm.g;
@@ -1134,8 +1204,8 @@ IB.MSTATIONS=[
   {x:482,y:372,n:'ТЕАТРАЛЬНА',ln:1},
   {x:500,y:364,n:'ХРЕЩАТИК',ln:1},
   {x:503,y:381,n:'МАЙДАН НЕЗАЛЕЖНОСТІ',ln:1},
-  {x:516,y:384,n:'АРСЕНАЛЬНА',ln:1},
-  {x:534,y:396,n:'ДНІПРО',ln:1},
+  {x:519,y:386,n:'АРСЕНАЛЬНА',ln:1},
+  {x:530,y:398,n:'ДНІПРО',ln:1},
   {x:596,y:414,n:'ГІДРОПАРК',ln:1},
   {x:618,y:368,n:'ЛІВОБЕРЕЖНА',ln:1},
   {x:646,y:428,n:'ДАРНИЦЯ',ln:1},
@@ -1147,8 +1217,8 @@ IB.MSTATIONS=[
   {x:492,y:272,n:'ОБОЛОНЬ',ln:2},
   {x:497,y:300,n:'ПЕТРІВКА',ln:2},
   {x:502,y:322,n:'ТАРАСА ШЕВЧЕНКА',ln:2},
-  {x:496,y:364,n:'КОНТРАКТОВА ПЛОЩА',ln:2},
-  {x:506,y:378,n:'ПОШТОВА ПЛОЩА',ln:2},
+  {x:474,y:356,n:'КОНТРАКТОВА ПЛОЩА',ln:2},
+  {x:516,y:370,n:'ПОШТОВА ПЛОЩА',ln:2},
   {x:498,y:400,n:'ПАЛАЦ СПОРТУ',ln:2},
   {x:474,y:452,n:'ЛИБІДСЬКА',ln:2},
   {x:470,y:490,n:'ДЕМІЇВСЬКА',ln:2},
@@ -1161,13 +1231,14 @@ IB.MSTATIONS=[
   {x:402,y:292,n:'СИРЕЦЬ',ln:3},
   {x:428,y:278,n:'ДОРОГОЖИЧІ',ln:3},
   {x:448,y:296,n:'ЛУКЬЯНІВСЬКА',ln:3},
-  {x:474,y:330,n:'ЗОЛОТІ ВОРОТА',ln:3},
+  {x:486,y:360,n:'ЗОЛОТІ ВОРОТА',ln:3},
   {x:510,y:412,n:'КЛОВСЬКА',ln:3},
   {x:520,y:428,n:'ПЕЧЕРСЬКА',ln:3},
   {x:530,y:446,n:'ДРУЖБИ НАРОДІВ',ln:3},
   {x:560,y:486,n:'ВИДУБИЧІ',ln:3},
-  {x:660,y:530,n:'СЛАВУТИЧ',ln:3},
-  {x:682,y:568,n:'ОСОКОРКИ',ln:3},
+  {x:566,y:506,n:'ТЕЛИЧКА',ln:3},
+  {x:684,y:538,n:'СЛАВУТИЧ',ln:3},
+  {x:698,y:570,n:'ОСОКОРКИ',ln:3},
   {x:704,y:540,n:'ПОЗНЯКИ',ln:3},
   {x:730,y:524,n:'ХАРКІВСЬКА',ln:3},
   {x:752,y:512,n:'ВИРЛИЦЯ',ln:3},
@@ -1178,7 +1249,7 @@ IB.MSTATIONS=[
 IB.MLINES=[
   [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],   /* ЧЕРВОНА */
   [18,19,20,21,22,23,24,10,25,26,27,28,29,30,31,32], /* СИНЯ */
-  [33,34,35,36,25,37,38,39,40,41,42,43,44,45,46],    /* ЗЕЛЕНА */
+  [33,34,35,36,25,37,38,39,40,48,41,42,43,44,45,46,47],    /* ЗЕЛЕНА */
 ];
 IB.ZONES_M=[{k:'MET',n:'МЕТРО • ТУНЕЛІ',d:2}];
 for(const st of IB.MSTATIONS)IB.ZONES_M.push({k:'M'+st.n,n:'МЕТРО • '+st.n,d:1});
@@ -1376,6 +1447,39 @@ IB.buildMetro=function(){
     }
   }
   for(const st of stations)clearArea(st.x+0.5,st.y+0.5,3.4);
+  /* ---- СІТКА БЕЗПЕКИ МЕТРО: всі вільні тайли досяжні від першої станції.
+     Якщо вагони/барикади/ящики запечатали тунель — прибираємо завади на межі ---- */
+  (function(){
+    const st0=stations[0];
+    for(let pass=0;pass<80;pass++){
+      const seen=new Uint8Array(W*H);
+      const qq=[[st0.x,st0.y]];seen[idx(st0.x,st0.y)]=1;
+      while(qq.length){
+        const[ccx,ccy]=qq.pop();
+        for(const[ddx,ddy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+          const nx2=ccx+ddx,ny2=ccy+ddy;
+          if(!inb(nx2,ny2)||seen[idx(nx2,ny2)]||blk[idx(nx2,ny2)])continue;
+          seen[idx(nx2,ny2)]=1;qq.push([nx2,ny2]);
+        }
+      }
+      /* чи є недосяжні вільні тайли? */
+      let hasCl=false;
+      for(let i=0;i<W*H&&!hasCl;i++){if(blk[i]===0&&!seen[i])hasCl=true;}
+      if(!hasCl)break;
+      /* прибираємо кожну заваду, що торкається недосяжного вільного тайла */
+      let freed=0;
+      for(const p of props){
+        if(!p.s)continue;
+        const px2=p.x|0,py2=p.y|0;
+        if(!inb(px2,py2)||!blk[idx(px2,py2)])continue;
+        for(const[ddx,ddy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+          const nx2=px2+ddx,ny2=py2+ddy;
+          if(inb(nx2,ny2)&&blk[idx(nx2,ny2)]===0&&!seen[idx(nx2,ny2)]){p.s=false;blk[idx(px2,py2)]=0;freed++;break;}
+        }
+      }
+      if(!freed)break;
+    }
+  })();
   const mm=IB.mk(W,H);const g=mm.g;
   const MC={[T.rock]:'#101218',[T.tunnel]:'#33363e',[T.track]:'#26282e',[T.plat]:'#3e4a58'};
   for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){g.fillStyle=MC[ter[idx(xx,yy)]]||'#101218';g.fillRect(xx,yy,1,1);}
@@ -1451,6 +1555,11 @@ IB.buildInterior=function(bi,floor){
   /* каркас стін по периметру */
   for(let xx=x0;xx<=x1;xx++){prop(wallT,xx,y0,{s:1});prop(wallT,xx,y1,{s:1});}
   for(let yy=y0+1;yy<y1;yy++){prop(wallT,x0,yy,{s:1});prop(wallT,x1,yy,{s:1});}
+  /* ---- ЗАХИЩЕНІ ТАЙЛИ (fix "застрягаю біля входу"): кишеня дверей, сходи й гапки у стінах —
+     там НІКОЛИ не з'явиться меблі, а стіни не будуються перед дверима ---- */
+  const guard=new Set();
+  const gkey=(x,y)=>x+','+y;
+  const guardTile=(x,y)=>{for(let ddy=-1;ddy<=1;ddy++)for(let ddx=-1;ddx<=1;ddx++){if(inb(x+ddx,y+ddy))guard.add(gkey(x+ddx,y+ddy));}};
   /* ВИХІД: двері в центрі південної стіни + ПРИХОЖА (батч 15: розширений вхід) */
   const dx=((x0+x1)/2)|0;
   for(let xx=dx-1;xx<=dx+1;xx++){
@@ -1460,14 +1569,17 @@ IB.buildInterior=function(bi,floor){
     }
   }
   prop('intdoor',dx,y1,{s:0,meta:'exit'});
+  guardTile(dx,y1);guardTile(dx,y1-1);guardTile(dx-1,y1-1);guardTile(dx+1,y1-1);
   /* сходи: ВНИЗ у південно-західному куті (поверх>0), ВГОРУ у південно-східному */
   if(floor>0){
     for(let yy=y0+1;yy<=y1-1;yy++)for(let xx=x0+1;xx<=x0+2;xx++)blk[idx(xx,yy)]=0;
     prop('stairs',x0+1,y1-1,{s:0,meta:'fdown'});
+    guardTile(x0+1,y1-1);guardTile(x0+2,y1-1);
   }
   if(floor<(b.floors||2)-1){
     for(let yy=y0+1;yy<=y1-1;yy++)for(let xx=x1-2;xx<=x1-1;xx++)blk[idx(xx,yy)]=0;
     prop('stairs',x1-1,y1-1,{s:0,meta:'fup'});
+    guardTile(x1-1,y1-1);guardTile(x1-2,y1-1);
   }
   /* ---- ПЛАНУВАННЯ: quad (4-6 кімнат) / long (коридор + довгі кімнати) / hall (зал) ---- */
   const rooms=[];
@@ -1479,13 +1591,13 @@ IB.buildInterior=function(bi,floor){
   if(vill)plan=hsh(bi,floor,906)<0.55?'long':'quad';        /* сільські хати — витягнуті */
   function wallH(xx,yy0,yy1,gaps){                           /* вертикальна стіна з прорізами */
     for(let yy=yy0;yy<=yy1;yy++){
-      if(gaps.some(g=>yy>=g[0]&&yy<=g[1]))continue;
+      if(gaps.some(g=>yy>=g[0]&&yy<=g[1])){guardTile(xx,yy);continue;}
       prop(wallT,xx,yy,{s:1});
     }
   }
   function wallV(yy,xx0,xx1,gaps){                           /* горизонтальна стіна з прорізами */
     for(let xx=xx0;xx<=xx1;xx++){
-      if(gaps.some(g=>xx>=g[0]&&xx<=g[1]))continue;
+      if(gaps.some(g=>xx>=g[0]&&xx<=g[1])){guardTile(xx,yy);continue;}
       prop(wallT,xx,yy,{s:1});
     }
   }
@@ -1493,7 +1605,8 @@ IB.buildInterior=function(bi,floor){
     const mx=(W/2)|0, my=(H/2)|0;
     wallV(my,x0+1,x1-1,[[mx-1,mx+1]]);                       /* горизонтальна стіна */
     wallH(mx,y0+1,my-1,[[my-2,my-1]]);                       /* верхня вертикаль */
-    wallH(mx,my+1,y1-1,[[my+1,my+2]]);                       /* нижня вертикаль */
+    wallH(mx,my+1,y1-1,[[y1-2,y1-1]]);                       /* нижня вертикаль — гапка БІЛЯ ВИХОДУ,
+                                                                ніколи не будуємо стіну перед дверима */
     rooms.push({x0:x0+1,y0:y0+1,x1:mx-1,y1:my-1,t:'nw'});
     rooms.push({x0:mx+1,y0:y0+1,x1:x1-1,y1:my-1,t:'ne'});
     rooms.push({x0:x0+1,y0:my+1,x1:mx-1,y1:y1-1,t:'sw'});
@@ -1504,7 +1617,9 @@ IB.buildInterior=function(bi,floor){
     const wyA=cy-2, wyB=cy+2;
     const nseg=Math.max(2,Math.min(3,(W/8)|0));
     const cuts=[x0+1,...Array.from({length:nseg-1},(_,s2)=>x0+1+Math.round((x1-x0-2)*(s2+1)/nseg)),x1-1];
-    const gapsA=[[dx-1,dx+1],...cuts.slice(1,-1).map(c=>[c-1,c])];
+    /* фікс: перегородки не будуємо в колонці дверей — не ставить стіну прямо перед входом */
+    for(let i=1;i<cuts.length-1;i++){if(Math.abs(cuts[i]-dx)<=1)cuts[i]=Math.min(x1-2,dx+3);}
+    const gapsA=[[dx-1,dx+1],...cuts.slice(1,-1).map(c=>[c-1,c+1])];   /* гапки з ОБОХ боків перегородки */
     wallV(wyA,x0+1,x1-1,gapsA);                              /* північна стіна коридору */
     wallV(wyB,x0+1,x1-1,gapsA);                              /* південна стіна коридору */
     for(let s2=1;s2<nseg;s2++){
@@ -1565,6 +1680,7 @@ IB.buildInterior=function(bi,floor){
     for(const[xx,yy]of tset){
       if(ii>=list.length)break;
       if(blk[idx(xx,yy)])continue;
+      if(guard.has(gkey(xx,yy)))continue;   /* кишеня виходу/сходів/гапок — завжди вільна */
       let meta=false;
       for(const p of props)if(p.meta&&(p.x|0)===xx&&(p.y|0)===yy)meta=true;
       if(meta)continue;
@@ -1577,7 +1693,7 @@ IB.buildInterior=function(bi,floor){
     /* гарантоване заповнення: якщо кімната порожня — ящики і бочки */
     if(ii<3){
       for(let yy=r.y0;yy<=r.y1&&ii<4;yy++)for(let xx=r.x0;xx<=r.x1&&ii<4;xx++){
-        if(blk[idx(xx,yy)])continue;
+        if(blk[idx(xx,yy)]||guard.has(gkey(xx,yy)))continue;
         let meta=false;
         for(const p of props)if(p.meta&&(p.x|0)===xx&&(p.y|0)===yy)meta=true;
         if(meta)continue;
@@ -1599,7 +1715,7 @@ IB.buildInterior=function(bi,floor){
       if(ind){  /* цех: РЯДИ ВЕРСТАТІВ і стелажів + труби по стінах (батч 15) */
         for(let yy=r.y0+1;yy<=r.y1-1;yy+=3){
           for(let xx=r.x0+1;xx<=r.x1-1;xx+=4){
-            if(blk[idx(xx,yy)])continue;
+            if(blk[idx(xx,yy)]||guard.has(gkey(xx,yy)))continue;
             let meta=false;
             for(const p of props)if(p.meta&&(p.x|0)===xx&&(p.y|0)===yy)meta=true;
             if(meta)continue;
@@ -1620,7 +1736,7 @@ IB.buildInterior=function(bi,floor){
         /* магазин: РЯДИ ПРИЛАВКІВ уздовж залу */
         for(let yy=r.y0+1;yy<=r.y1-1;yy+=3){
           for(let xx=r.x0+1;xx<=r.x1-1;xx+=4){
-            if(blk[idx(xx,yy)])continue;
+            if(blk[idx(xx,yy)]||guard.has(gkey(xx,yy)))continue;
             let meta=false;
             for(const p of props)if(p.meta&&(p.x|0)===xx&&(p.y|0)===yy)meta=true;
             if(meta)continue;
@@ -1657,6 +1773,61 @@ IB.buildInterior=function(bi,floor){
   for(const p of props){if(p.s&&inb(p.x|0,p.y|0)){if(blk[idx(p.x|0,p.y|0)]===0)blk[idx(p.x|0,p.y|0)]=1;}}
   /* двері/сходи не блокують */
   for(const p of props){if((p.meta==='exit'||p.meta==='fup'||p.meta==='fdown')&&inb(p.x|0,p.y|0))blk[idx(p.x|0,p.y|0)]=0;}
+  /* ---- СІТКА БЕЗПЕКИ (анти-застрягання): кожен вільний тайл мусить бути доступним від виходу.
+     Для кожного недосяжного «кишенькового» кластера прибираємо меблі на його межі — гравець
+     ніколи не застрягне, і всі заражені лишаються досяжними для зачистки ---- */
+  (function(){
+    const doorp=props.find(q=>q.meta==='exit');
+    if(!doorp)return;
+    const sx2=doorp.x|0, sy2=doorp.y|0;
+    for(let pass=0;pass<60;pass++){
+      const seen=new Uint8Array(W*H);
+      const qq=[[sx2,sy2]];seen[idx(sx2,sy2)]=1;
+      while(qq.length){
+        const[ccx,ccy]=qq.pop();
+        for(const[ddx,ddy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+          const nx2=ccx+ddx,ny2=ccy+ddy;
+          if(!inb(nx2,ny2)||seen[idx(nx2,ny2)]||blk[idx(nx2,ny2)])continue;
+          seen[idx(nx2,ny2)]=1;qq.push([nx2,ny2]);
+        }
+      }
+      /* кластери недосяжних вільних тайлів */
+      const cl=new Int32Array(W*H).fill(0);
+      const clusters=[];
+      for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){
+        const i=idx(xx,yy);
+        if(blk[i]||seen[i]||cl[i])continue;
+        const id=clusters.length+1;
+        const q2=[[xx,yy]];cl[i]=id;
+        while(q2.length){
+          const[cx2,cy2]=q2.pop();
+          for(const[ddx,ddy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+            const nx2=cx2+ddx,ny2=cy2+ddy;
+            if(!inb(nx2,ny2))continue;
+            const j=idx(nx2,ny2);
+            if(cl[j]||blk[j]||seen[j])continue;
+            cl[j]=id;q2.push([nx2,ny2]);
+          }
+        }
+        clusters.push(id);
+      }
+      if(!clusters.length)break;
+      /* прибираємо завади на межах кластерів (все, крім стін і дверей) */
+      let freed=0;
+      for(const p of props){
+        if(!p.s||p.t===wallT||p.t==='intdoor')continue;
+        const px2=p.x|0,py2=p.y|0;
+        if(!inb(px2,py2))continue;
+        let borders=false;
+        for(const[ddx,ddy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+          const nx2=px2+ddx,ny2=py2+ddy;
+          if(inb(nx2,ny2)&&!seen[idx(nx2,ny2)]&&blk[idx(nx2,ny2)]===0){borders=true;break;}
+        }
+        if(borders){p.s=false;blk[idx(px2,py2)]=0;freed++;}
+      }
+      if(!freed)break;
+    }
+  })();
   /* ---- мінімапа інтер'єру ---- */
   const mm=IB.mk(W,H);const g=mm.g;
   const MC={[T.floorw]:'#5e4630',[T.floort]:'#6e7680',[T.floorc]:'#44464e',[T.floorr]:'#6e3830'};
@@ -1767,6 +1938,38 @@ IB.buildBase=function(){
   /* колізії від пропсів */
   for(const p of props){if(p.s&&inb(p.x|0,p.y|0)){if(blk[idx(p.x|0,p.y|0)]===0)blk[idx(p.x|0,p.y|0)]=1;}}
   for(const p of props){if((p.meta==='exit'||p.meta==='radio103'||p.meta==='maptbl'||p.meta==='stash'||p.meta==='save'||p.meta==='craft')&&inb(p.x|0,p.y|0))blk[idx(p.x|0,p.y|0)]=0;}
+  /* ---- СІТКА БЕЗПЕКИ БАЗИ: все вільне — досяжне від виходу ---- */
+  (function(){
+    const doorp=props.find(q=>q.meta==='exit');
+    if(!doorp)return;
+    const sx2=doorp.x|0, sy2=doorp.y|0;
+    for(let pass=0;pass<50;pass++){
+      const seen=new Uint8Array(W*H);
+      const qq=[[sx2,sy2]];seen[idx(sx2,sy2)]=1;
+      while(qq.length){
+        const[ccx,ccy]=qq.pop();
+        for(const[ddx,ddy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+          const nx2=ccx+ddx,ny2=ccy+ddy;
+          if(!inb(nx2,ny2)||seen[idx(nx2,ny2)]||blk[idx(nx2,ny2)])continue;
+          seen[idx(nx2,ny2)]=1;qq.push([nx2,ny2]);
+        }
+      }
+      let freed=0;
+      for(const p of props){
+        if(!p.s||p.t==='intwall2'||p.t==='intdoor')continue;
+        const px2=p.x|0,py2=p.y|0;
+        if(!inb(px2,py2)||!blk[idx(px2,py2)])continue;
+        const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+        const nearR=D4.some(([ddx,ddy])=>inb(px2+ddx,py2+ddy)&&seen[idx(px2+ddx,py2+ddy)]);
+        const nearU=D4.some(([ddx,ddy])=>{
+          const nx2=px2+ddx,ny2=py2+ddy;
+          return inb(nx2,ny2)&&!seen[idx(nx2,ny2)]&&blk[idx(nx2,ny2)]===0;
+        });
+        if(nearR&&nearU){p.s=false;blk[idx(px2,py2)]=0;freed++;}
+      }
+      if(!freed)break;
+    }
+  })();
   /* ---- мінімапа з ЖОВТОЮ СТРІЛКОЮ ВИХОДУ ---- */
   const mm=IB.mk(W,H);const g=mm.g;
   const MC={[T.floorw]:'#5e4630',[T.floort]:'#6e7680',[T.floorc]:'#44464e',[T.floorr]:'#6e3830'};

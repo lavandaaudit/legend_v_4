@@ -92,7 +92,7 @@ IB.LM = (function(){
     dome(g,(f.N[0]+f.S[0])/2,f.N[1]-4,7,P.y2,P.y3,P.y4);
     IB.P(g,f.S[0]-2,f.S[1]+10,6,9,P.d02);
   });
-  LM('lavra_bell',2,2,62,36,(g,f)=>{
+  LM('lavra_bell',3,3,62,36,(g,f)=>{
     const cx=(f.N[0]+f.S[0])/2;
     // tier 1
     IB.PA(g,[f.Wc,f.S,f.E,f.N],P.c4);
@@ -110,7 +110,7 @@ IB.LM = (function(){
     IB.P(g,cx-8,f.N[1]-11,17,3,P.c3);
     dome(g,cx,f.N[1]-28,7,P.y2,P.y3,P.y4);
   },30);
-  LM('caves_chapel',2,2,16,16,(g,f)=>{
+  LM('caves_chapel',3,3,16,16,(g,f)=>{
     shell(g,f,P.c4,P.wht,P.c3);
     dome(g,(f.N[0]+f.S[0])/2,f.N[1]-3,6,P.y2,P.y3,P.y4);
     IB.P(g,f.S[0]-3,f.S[1]+8,7,10,P.d01);
@@ -139,7 +139,7 @@ IB.LM = (function(){
     dome(g,cx+24,cy+6,5,P.g1,P.g2,P.g3);
     IB.P(g,f.S[0]-4,f.S[1]+14,8,10,P.d02);
   });
-  LM('sophia_bell',2,2,54,30,(g,f)=>{
+  LM('sophia_bell',3,3,54,30,(g,f)=>{
     const cx=(f.N[0]+f.S[0])/2;
     IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+34],[f.Wc[0],f.Wc[1]+34]],P.wht);
     IB.PA(g,[f.S,f.E,[f.E[0],f.E[1]+34],[f.S[0],f.S[1]+34]],P.c3);
@@ -350,7 +350,7 @@ IB.LM = (function(){
   stadiumLM('stadium',8,6,'#4e6ea8','#e0b040');     /* ім. Лобановського — біля мосту Патона */
   stadiumLM('stadium2',7,5,'#4e8ea8','#d86830');    /* стадіон Троєщини */
   /* ================= КАПЛИЦЯ СЕЛИЩА ІРПІНЬ (батч 14) ================= */
-  LM('chapel',2,2,20,22,(g,f)=>{
+  LM('chapel',3,3,20,22,(g,f)=>{
     IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+f.hpx],[f.Wc[0],f.Wc[1]+f.hpx]],P.wht);
     IB.PA(g,[f.S,f.E,[f.E[0],f.E[1]+f.hpx],[f.S[0],f.S[1]+f.hpx]],P.gr4);
     IB.PA(g,[f.N,f.E,f.S,f.Wc],'#c8b070');
@@ -360,7 +360,7 @@ IB.LM = (function(){
     IB.speck(g,f.Wc[0],f.Wc[1],f.wT*16+8,f.hpx+4,P.ash2,6,13);
   });
   /* БАТЧ 15: дерев'яна церквка села Пухівка (темне дерево, зелений дах, малий хрест) */
-  LM('chapel2',2,2,18,18,(g,f)=>{
+  LM('chapel2',3,3,18,18,(g,f)=>{
     IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+f.hpx],[f.Wc[0],f.Wc[1]+f.hpx]],'#6a4e34');
     IB.PA(g,[f.S,f.E,[f.E[0],f.E[1]+f.hpx],[f.S[0],f.S[1]+f.hpx]],'#57402a');
     IB.PA(g,[f.N,f.E,f.S,f.Wc],'#3e6e48');
@@ -370,7 +370,7 @@ IB.LM = (function(){
     IB.speck(g,f.Wc[0],f.Wc[1],f.wT*16+8,f.hpx+4,P.ash2,6,17);
   });
   /* БАТЧ 16: церковка Нових Петрівців (село за Троєщиною) — синій дах */
-  LM('chapel3',2,2,18,18,(g,f)=>{
+  LM('chapel3',3,3,18,18,(g,f)=>{
     IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+f.hpx],[f.Wc[0],f.Wc[1]+f.hpx]],'#7a5e40');
     IB.PA(g,[f.S,f.E,[f.E[0],f.E[1]+f.hpx],[f.S[0],f.S[1]+f.hpx]],'#644c32');
     IB.PA(g,[f.N,f.E,f.S,f.Wc],'#3e5a8a');
@@ -406,25 +406,25 @@ IB.LM = (function(){
      До завантаження малюється процедурний фолбек (вище).
      ================================================================ */
   const LMIMG={
-    maidan_col:{f:'independence',pw:226,px:112,py:217},
-    motherland:{f:'motherland',pw:241,px:127,py:225},
-    lavra_cath:{f:'lavra_cath',pw:226,px:114,py:176},
-    lavra_bell:{f:'lavra_bell',pw:239,px:119,py:225},
-    lavra_refect:{f:'lavra_refect',pw:244,px:121,py:173},
-    caves_chapel:{f:'caves_chapel',pw:217,px:120,py:182},
-    sophia_cath:{f:'sophia_cath',pw:265,px:132,py:170},
-    sophia_bell:{f:'sophia_bell',pw:222,px:110,py:180},
-    golden_gate:{f:'golden_gate',pw:233,px:116,py:155},
-    lachida:{f:'lachida',pw:246,px:122,py:155},
-    st_andrew:{f:'st_andrew',pw:240,px:122,py:182},
-    gostyny:{f:'gostyny',pw:217,px:116,py:110},
-    samson:{f:'samson',pw:235,px:117,py:132},
-    stadium:{f:'stadium_lob',pw:232,px:116,py:158},
-    stadium2:{f:'stadium_troy',pw:229,px:121,py:173},
-    chapel:{f:'chapel',pw:90,px:44,py:131},
-    chapel2:{f:'chapel2',pw:88,px:43,py:118},
-    chapel3:{f:'chapel3',pw:101,px:50,py:105},
-    mm13:{f:'base_vv13',pw:279,px:139,py:142},
+    maidan_col:{f:'independence',pw:246,px:123,py:232},
+    motherland:{f:'motherland',pw:248,px:123,py:223},
+    lavra_cath:{f:'lavra_cath',pw:246,px:128,py:181},
+    lavra_bell:{f:'lavra_bell',pw:236,px:117,py:231},
+    lavra_refect:{f:'lavra_refect',pw:261,px:130,py:174},
+    caves_chapel:{f:'caves_chapel',pw:211,px:107,py:200},
+    sophia_cath:{f:'sophia_cath',pw:269,px:142,py:163},
+    sophia_bell:{f:'sophia_bell',pw:219,px:109,py:191},
+    golden_gate:{f:'golden_gate',pw:242,px:126,py:169},
+    lachida:{f:'lachida',pw:229,px:145,py:165},
+    st_andrew:{f:'st_andrew',pw:264,px:131,py:187},
+    gostyny:{f:'gostyny',pw:198,px:127,py:106},
+    samson:{f:'samson',pw:257,px:128,py:121},
+    stadium:{f:'stadium_lob',pw:297,px:149,py:148},
+    stadium2:{f:'stadium_troy',pw:283,px:148,py:155},
+    chapel:{f:'chapel',pw:170,px:85,py:116},
+    chapel2:{f:'chapel2',pw:170,px:85,py:112},
+    chapel3:{f:'chapel3',pw:170,px:85,py:89},
+    mm13:{f:'base_vv13',pw:294,px:146,py:150},
   };
   for(const k in LMIMG){
     const cfg=LMIMG[k], d=BIG[k];
