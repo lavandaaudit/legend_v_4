@@ -414,7 +414,7 @@ IB.MAIN=(function(){
       '<b>ДНІВ ПРОЖИТО:</b> '+G.day+'<br>'+
       '<b>ЗАРАЖЕНИХ ЗНИЩЕНО:</b> '+p.kills+'<br>'+
       '<b>ПОВІТРЯНИХ АТАК ПЕРЕЖИТО:</b> '+st.att+'<br>'+
-      '<b>ЛЮДЕЙ ВРЯТОВАНО НА ММ13:</b> '+st.saved+'<br>'+
+      '<b>ЛЮДЕЙ ВРЯТОВАНО НА ВВ13:</b> '+st.saved+'<br>'+
       '<b>МІСТО ДОСЛІДЖЕНО:</b> '+disc+'%<br>'+
       '<b>СМЕРТЕЙ:</b> '+G.deaths+'<br>'+
       (IB.MAIL?'<b>ЛИСТИ «НЕДОСТАВЛЕНІ»:</b> '+IB.MAIL.progress().read+'/'+IB.MAIL.TOTAL+(IB.G.flags.mailFin?' • В ЕФІРІ НА 103.1':'')+'<br>':'')+
@@ -434,7 +434,17 @@ IB.MAIN=(function(){
     renderInv();
     show('inv',true);
   }
-  MAIN.openInv=invMenu;   /* верстак бази ММ13 відкриває рюкзак+крафт */
+  MAIN.openInv=invMenu;   /* верстак бази ВВ13 відкриває рюкзак+крафт */
+  /* БАТЧ 17: велика карта з інтер'єру (стіл-план міста на базі ВВ13) */
+  MAIN.openMap=function(){
+    if(mode!=='game'||IB.layer!=='interior')return;
+    mode='map';show('bigmap',true);
+    const mt=$('map-title');
+    let vz=0;for(const k in IB.G.visited)if(IB.G.visited[k])vz++;
+    if(mt)mt.innerHTML='ПЛАН МІСТА З БАЗИ ВВ13 — <span id="map-disc">'+IB.M.round(vz/IB.ZONES.length*100)+'%</span> ДОСЛІДЖЕНО • КЛІК = ТОЧКА МАРШРУТУ';
+    buildMapPanel();
+    IB.AUDIO.sfx('ui');
+  };
   function renderInv(){
     const p=IB.PL,G=IB.G;
     const list=$('inv-list');list.innerHTML='';
@@ -453,10 +463,10 @@ IB.MAIN=(function(){
       const baseOk=!r.base||G.atBase;
       const can=baseOk&&Object.keys(r.req).every(k=>(p.inv[k]||0)>=r.req[k]);
       const req=Object.keys(r.req).map(k=>((IB.SPR.itemsDB[k]||{}).n||k)+'×'+r.req[k]).join(' + ');
-      const tag=r.base?' [ВЕРСТАК ММ13]':'';
+      const tag=r.base?' [ВЕРСТАК ВВ13]':'';
       const row=document.createElement('div');
       row.className='inv-row'+(can?' usable':' cant');
-      row.innerHTML='<span class="q">→</span><span class="nm">'+r.n+tag+'</span><span class="ds">'+req+'</span><span class="'+(can?'ok':'no')+'">'+(can?'КРАФТ':(baseOk?'МАЛО':'ММ13'))+'</span>';
+      row.innerHTML='<span class="q">→</span><span class="nm">'+r.n+tag+'</span><span class="ds">'+req+'</span><span class="'+(can?'ok':'no')+'">'+(can?'КРАФТ':(baseOk?'МАЛО':'ВВ13'))+'</span>';
       if(can)row.onclick=()=>{IB.SYS.craft(r.id);renderInv();};
       cl.appendChild(row);
     });
@@ -483,11 +493,11 @@ IB.MAIN=(function(){
     }
     if(hits>=3)IB.toast('ОДНИМ РОЗМАХОМ — '+hits+'!','gold');
   }
-  /* ВИНТОВКА (X): довга дистанція, сильна куля — патрони 5.45; крафт — на верстаку ММ13 */
+  /* ВИНТОВКА (X): довга дистанція, сильна куля — патрони 5.45; крафт — на верстаку ВВ13 */
   function doRifle(){
     const p=IB.PL;
     if(p.shootCd>0)return;
-    if((p.inv.ammo||0)<=0){IB.AUDIO.sfx('dry');IB.toast('НЕМА ПАТРОНІВ — ЗБИРАЙ ЗАПЧАСТИНИ, КРАФТ НА БАЗІ ММ13','red');return;}
+    if((p.inv.ammo||0)<=0){IB.AUDIO.sfx('dry');IB.toast('НЕМА ПАТРОНІВ — ЗБИРАЙ ЗАПЧАСТИНИ, КРАФТ НА БАЗІ ВВ13','red');return;}
     IB.takeItem('ammo',1);
     p.shootCd=0.34;MAIN.shootAnim=0.18;MAIN.muzzleT=0.09;
     IB.cam.shake=Math.max(IB.cam.shake,0.12);
@@ -506,7 +516,7 @@ IB.MAIN=(function(){
     MAIN.muzzleT=Math.max(0,MAIN.muzzleT-dt);
     /* вхід */
     if(IB.Input.consume('tab')){
-      if(IB.layer==='interior'){IB.toast('КАРТА НЕДАВНА ВСЕРЕДИНІ • E НА ДВЕРЯХ — ВИЙТИ','red');return;}
+      if(IB.layer==='interior'&&!(IB.INT&&IB.INT.base)){IB.toast('КАРТА НЕДАВНА ВСЕРЕДИНІ • E НА ДВЕРЯХ — ВИЙТИ','red');return;}
       if(mode==='game'){mode='map';show('bigmap',true);
         const mt=$('map-title');
         let vz=0;for(const k in IB.G.visited)if(IB.G.visited[k])vz++;
@@ -661,7 +671,7 @@ IB.MAIN=(function(){
       IB.AUDIO.sfx('zdie');
     }
   }
-  const TIPS=['НЕ БІГЛИ ВНОЧІ — ШУМ ПРИТЯГУЄ ОРДУ','СИРЕНА? СХОВАЙСЯ — ШАХЕДИ Б’ЮТЬ ПО РАЙОНУ','ВЕДИ ВЦІЛІЛИХ НА БАЗУ ММ13 — ВОНИ КРИЧАТЬ «HELP»','ПАТРОНИ КРАФТИ З ЗАПЧАСТИН НА ВЕРСТАКУ ММ13','МЕТРО: СПУСТИВСЯ НА ОБЛОНОЙ — ВИЙШОВ НА ПЕЧЕРСЬКУ • АТАК У ТУНЕНЯХ НЕМАЄ','СХОВАВСЯ В БУДИНКУ (E НА ДВЕРЯХ) — ЗОМБІ РОЗХОДЯТЬСЯ','АВТО — ШВИДКІСТЬ, АЛЕ І ШУМ','РУБАЙ У МОМЕНТ УДАРУ — ВІДБИЄШ БЕЗ ШКОДИ','ДНІПРО НЕПРОХОДИЙ — ЙДИ МОСТАМИ','ПАГОРБИ ПЕЧЕРСЬКА — НАЙКРАЩИЙ ОГЛЯД','У ПІДЗЕМКЕ ТЕМНО — ЛІХТАР (F) І БАТАРЕЙКИ З ПОЛИЦЬ'];
+  const TIPS=['НЕ БІГЛИ ВНОЧІ — ШУМ ПРИТЯГУЄ ОРДУ','СИРЕНА? СХОВАЙСЯ — ШАХЕДИ Б’ЮТЬ ПО РАЙОНУ','ВЕДИ ВЦІЛІЛИХ НА БАЗУ ВВ13 — ВОНИ КРИЧАТЬ «HELP»','ПАТРОНИ КРАФТИ З ЗАПЧАСТИН НА ВЕРСТАКУ ВВ13','МЕТРО: СПУСТИВСЯ НА ОБЛОНОЙ — ВИЙШОВ НА ПЕЧЕРСЬКУ • АТАК У ТУНЕНЯХ НЕМАЄ','СХОВАВСЯ В БУДИНКУ (E НА ДВЕРЯХ) — ЗОМБІ РОЗХОДЯТЬСЯ','АВТО — ШВИДКІСТЬ, АЛЕ І ШУМ','РУБАЙ У МОМЕНТ УДАРУ — ВІДБИЄШ БЕЗ ШКОДИ','ДНІПРО НЕПРОХОДИЙ — ЙДИ МОСТАМИ','ПАГОРБИ ПЕЧЕРСЬКА — НАЙКРАЩИЙ ОГЛЯД','У ПІДЗЕМКЕ ТЕМНО — ЛІХТАР (F) І БАТАРЕЙКИ З ПОЛИЦЬ'];
 
   MAIN.fadeTo=function(cb){fadeT=0.6;fadeCb=cb;};
   MAIN.backToTitle=function(){show('controls',false);show('about',false);titleMenu();};

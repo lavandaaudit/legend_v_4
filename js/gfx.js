@@ -58,6 +58,7 @@ IB.GFX=(function(){
   function drawGround(g){
     const W=IB.WORLD,PL=IB.PL,T=IB.TER;
     if(!W)return;
+    const archQ=[];   /* БАТЧ 17: арки мостів — малюємо ДРУГИМ проходом, щоб вода не перекривала */
     const px=PL?(PL.car?PL.car.x:PL.x):IB.cam.x, py=PL?(PL.car?PL.car.y:PL.y):IB.cam.y;
     const csx=IB.wx(px,py)-IB.CAMW/2, csy=IB.wy(px,py)-IB.CAMH/2-26;
     const shx=IB.cam.shake>0?IB.rnd(-2,2):0, shy=IB.cam.shake>0?IB.rnd(-1.5,1.5):0;
@@ -69,7 +70,24 @@ IB.GFX=(function(){
         if(sx<-36||sx>IB.CAMW+36||sy<-36||sy>IB.CAMH+36)continue;
         const tt=W.ter[i],vr=W.vrn[i];
         if(tt===T.road){
-          if(W.brg[i])g.drawImage(IB.SPR.ground.bridge_h[0],sx-16,sy-8);
+          if(W.brg[i]){
+            g.drawImage(IB.SPR.ground.bridge_h[0],sx-16,sy-8);
+            /* БАТЧ 17: МІСТ З АРКАМИ — перила по боках + кам'яні арки з пилонами */
+            const horiz=W.inb(tx-1,ty)&&W.brg[W.ridx(tx-1,ty)]&&W.inb(tx+1,ty)&&W.brg[W.ridx(tx+1,ty)];
+            if(horiz){
+              /* перила: стійки по північному і південному краях настилу */
+              if(tx%2===0){
+                g.fillStyle='#4c505c';g.fillRect(sx+2,sy-3,2,4);
+                g.fillRect(sx+12,sy+8,2,4);
+                g.fillStyle='#6e7480';g.fillRect(sx-8,sy-4,32,1);
+                g.fillRect(sx-8,sy+12,32,1);
+              }
+              /* кам'яні пілони з півколами-арками під настилом — кожні 4 тайли (2-й прохід) */
+              if(tx%4===1)archQ.push({sx,sy,horiz:true});
+            } else {
+              archQ.push({sx,sy,horiz:false});
+            }
+          }
           else{const ri2=W.rdm[i];const rimg=IB.SPR.road[ri2]||IB.SPR.road[0];g.drawImage(rimg,sx-16,sy-8);}
         } else {
           let arr;
@@ -90,6 +108,31 @@ IB.GFX=(function(){
           if(hh2>0){IB.PA(g,[[sx,sy+8],[sx-16,sy+16],[sx-16,sy+16+hh2],[sx,sy+8+hh2]],'#1a1410');}
         }
       }
+    }
+    /* --- АРКИ МОСТІВ: другий прохід (поверх води) --- */
+    for(const a of archQ){
+      const sx=a.sx, sy=a.sy;
+      if(!a.horiz){
+        /* в'їзд на міст: підпірна стінка */
+        g.fillStyle='#4a4e58';g.fillRect(sx,sy+8,32,5);
+        g.fillStyle='#787e8a';g.fillRect(sx,sy+8,32,1);
+        continue;
+      }
+      /* кам'яний пілон з півкруглою АРКОЮ під настилом — видно здалеку */
+      g.fillStyle='rgba(8,10,16,0.4)';
+      g.beginPath();g.ellipse(sx+8,sy+24,13,4,0,0,Math.PI*2);g.fill();
+      g.fillStyle='#7e8492';
+      g.fillRect(sx,sy+8,16,15);
+      g.fillStyle='#989eaa';g.fillRect(sx,sy+8,16,2);
+      g.fillStyle='#6e7482';g.fillRect(sx,sy+21,16,2);
+      /* півкруглий отвір арки */
+      g.fillStyle='#181c24';
+      g.beginPath();g.arc(sx+8,sy+22,7,Math.PI,0);g.closePath();g.fill();
+      g.strokeStyle='#5e6472';g.lineWidth=1.5;
+      g.beginPath();g.arc(sx+8,sy+22,7,Math.PI,0);g.stroke();
+      /* кам'яна кладка */
+      g.strokeStyle='rgba(40,44,54,0.6)';g.lineWidth=1;
+      g.beginPath();g.moveTo(sx,sy+12);g.lineTo(sx+16,sy+12);g.moveTo(sx+5,sy+8);g.lineTo(sx+5,sy+12);g.moveTo(sx+11,sy+12);g.lineTo(sx+11,sy+22);g.stroke();
     }
   }
 
@@ -177,9 +220,20 @@ IB.GFX=(function(){
     /* локації-домінанти */
     for(const l of W.lms){
       if(l.x<b0-11||l.x>b1+2||l.y<c0-11||l.y>c1+2)continue;
-      items.push({s:l.x+l.wT-1+l.y+l.dT-1,f:(gg)=>{
+      /* якщо гравець (або авто) прямо на плитах локації — малюємо локацію ПІД ним,
+         щоб силует не перекривав героя, який стоїть на її майданчику */
+      const onPad=px>=l.x&&px<l.x+l.wT&&py>=l.y&&py<l.y+l.dT;
+      items.push({s:onPad?(px+py-0.6):(l.x+l.wT-1+l.y+l.dT-1),f:(gg)=>{
         const c=IB.LM[l.key];if(!c)return;
         const e=W.elevAt(l.x,l.y);
+        /* СПРАВЖНІ СИЛУЕТИ: малюнок користувача — центр газону спрайта
+           сідає на центр ромба footprint (тайли під ним — бетон/блок) */
+        if(c.img&&c.img.width>0&&c.lmS){
+          const w=c.img.width*c.lmS, h=c.img.height*c.lmS;
+          const dx=IB.wx(l.x+l.wT/2,l.y+l.dT/2)-csx+shx, dy=IB.wy(l.x+l.wT/2,l.y+l.dT/2)-csy-e*14+shy;
+          gg.drawImage(c.img,dx-c.lmPX*c.lmS,dy-c.lmPY*c.lmS,w,h);
+          return;
+        }
         /* якір: ay рахується у landmarks.js як (8+extraTop+ground) — низ "стін"
            сідає на південний кут footprint */
         const ay=c.ay!==undefined?c.ay:(c.c.height-((l.wT+l.dT)*8));
@@ -318,9 +372,28 @@ IB.GFX=(function(){
         else img=PL.moving?set[IB.M.floor(PL.anim)%4]:set[0];
         const e=W.elevAt(PL.x|0,PL.y|0);
         const sx=IB.wx(PL.x,PL.y)-csx-32+shx;
-        /* тінь */
-        gg.fillStyle='rgba(8,10,16,0.34)';gg.beginPath();gg.ellipse(sx+32,IB.wy(PL.x,PL.y)-csy-e*14+shy+3,8.5,3,0,0,7);gg.fill();
-        gg.drawImage(img,sx,IB.wy(PL.x,PL.y)-csy-e*14-58+shy);
+        const gy=IB.wy(PL.x,PL.y)-csy-e*14+shy;
+        if(PL.swim){
+          /* БАТЧ 17: ПЛАВАННЯ — тіло занурене, кола-брижі на воді */
+          const wt=Date.now()*0.004;
+          gg.strokeStyle='rgba(216,232,248,0.5)';gg.lineWidth=1;
+          for(let rr=0;rr<3;rr++){
+            const rph=6+((wt+rr*2.1)%6);
+            gg.beginPath();gg.ellipse(sx+32,gy+2,rph*1.7,rph*0.75,0,0,7);gg.stroke();
+          }
+          gg.fillStyle='rgba(216,232,248,0.25)';gg.beginPath();gg.ellipse(sx+32,gy+2,14,6,0,0,7);gg.fill();
+          /* видно тільки верхню половину тіла */
+          const vis=34;
+          gg.save();gg.beginPath();gg.rect(sx-2,gy-vis,sx&&68,vis+2);gg.clip();
+          gg.drawImage(img,sx,gy-58+8);
+          gg.restore();
+          /* голова над водою — бризки */
+          if(PL.moving&&IB.rnd(0,1)<0.3)E.parts.push({x:PL.x+IB.rnd(-0.3,0.3),y:PL.y+IB.rnd(-0.2,0.2),vx:IB.rnd(-0.5,0.5),vy:IB.rnd(-0.5,0.5),ttl:0.4,c:'#d8e8f8'});
+        } else {
+          /* тінь */
+          gg.fillStyle='rgba(8,10,16,0.34)';gg.beginPath();gg.ellipse(sx+32,gy+3,8.5,3,0,0,7);gg.fill();
+          gg.drawImage(img,sx,gy-58);
+        }
       }});
     }
     /* підбори */
@@ -361,6 +434,31 @@ IB.GFX=(function(){
     }
     items.sort((a,b)=>a.s-b.s);
     for(const it of items)it.f(g);
+    /* БАТЧ 17: ЖОВТА СТРІЛКА-ВКАЗІВНИК ВИХОДУ (будинки і метро) —
+       гравці губляться всередині: стрілка пульсує над дверима/сходами */
+    if(IB.layer==='interior'||IB.layer==='metro'){
+      const nowE=Date.now(),bobE=IB.M.sin(nowE*0.005)*3,pulE=0.5+0.5*IB.M.sin(nowE*0.006);
+      const isBase=IB.INT&&IB.INT.base;
+      for(const pr of W.props){
+        const isExit=pr.meta==='exit'||(IB.layer==='metro'&&pr.meta==='up');
+        if(!isExit)continue;
+        const gx=IB.wx(pr.x,pr.y)-csx,gy=IB.wy(pr.x,pr.y)-csy;
+        if(gx<-40||gx>IB.CAMW+40||gy<-60||gy>IB.CAMH+40)continue;
+        /* сяйво на підлозі */
+        g.fillStyle='rgba(240,208,80,'+(0.16+pulE*0.16).toFixed(2)+')';
+        g.beginPath();g.ellipse(gx,gy,13,7,0,0,Math.PI*2);g.fill();
+        /* трикутна стрілка, вістрям ДО дверей (вниз) */
+        const ay=gy-26+bobE;
+        g.fillStyle='#f0d050';
+        g.beginPath();g.moveTo(gx,ay+10);g.lineTo(gx-9,ay-4);g.lineTo(gx-3,ay-4);g.lineTo(gx-3,ay-14);
+        g.lineTo(gx+3,ay-14);g.lineTo(gx+3,ay-4);g.lineTo(gx+9,ay-4);g.closePath();g.fill();
+        g.strokeStyle='#3a3005';g.lineWidth=1;g.stroke();
+        /* підпис */
+        g.font='bold 7px monospace';g.textAlign='center';
+        g.fillStyle='#0b0d14';g.fillText(IB.layer==='metro'?'НА ПОВЕРХНЮ':'ВИХІД',gx+1,ay-18);
+        g.fillStyle='#f0d050';g.fillText(IB.layer==='metro'?'НА ПОВЕРХНЮ':'ВИХІД',gx,ay-19);
+      }
+    }
     /* трасери */
     g.strokeStyle='#f0d050aa';g.lineWidth=1;
     for(const b of E.bullets){
@@ -784,9 +882,11 @@ IB.GFX=(function(){
   /* ---------- БАТЧ 12: ВЕЛИКА КАРТА-ПЛАН (720x580) — райони, усі позначки з назвами,
      точка маршруту кліком, GPS-лінія, права панель-список об'єктів (DOM у main.js) ---------- */
   /* БАТЧ 16: якорі районів зсунуті (+60,+80 — мапа виросла), + 6 нових районів області */
-  const ANCH=[[96,116],[155,175],[150,220],[180,230],[202,232],[200,255],[207,256],[211,279],[256,150],[215,208],[256,265],[130,285],[212,170],[122,410],[256,106],
-    [276,160],[400,150],[470,126],[432,224],[338,168],[454,296],[312,550],
-    [30,196],[86,36],[352,52],[30,432],[524,226],[125,628]];
+  /* БАТЧ 18: якорі районів перераховані під карту 810×900 (центри прямокутників zoneAt) */
+  const ANCH=[[484,248],[500,378],[478,329],[508,366],[504,385],[527,436],[530,418],[531,460],[640,360],[590,390],[695,481],[436,387],[600,350],[177,336],[636,234],
+    [517,326],[640,180],[760,300],[325,79],[764,520],[725,304],[629,847],
+    [276,150],[474,50],[382,62],[165,221],[774,372],[629,834],
+    [430,330],[369,331],[316,334],[472,458],[470,497],[435,605],[310,580],[531,608],[441,426],[425,260],[745,290],[703,570],[729,662],[543,645],[215,136],[284,696],[324,813],[752,849],[783,645],[380,175],[504,748],[700,750]];
   const LMN={sophia_cath:'СОФІЙСЬКИЙ СОБОР',sophia_bell:'ДЗВІНИЦЯ СОФІЇ',golden_gate:'ЗОЛОТІ ВОРОТА',
     maidan_col:'МОНУМЕНТ НЕЗАЛЕЖНОСТІ',lachida:'ЛАЧІДА-ВОРОТА',lavra_cath:'УСПЕНСЬКИЙ СОБОР',
     lavra_bell:'ЛАВРСЬКА ДЗВІНИЦЯ',lavra_refect:'ТРАПЕЗНА ЛАВРИ',caves_chapel:'ПЕЧЕРИ ЛАВРИ',
@@ -796,7 +896,8 @@ IB.GFX=(function(){
   /* короткі назви ДЛЯ ПОЛОТНА (у списку справа — повні) */
   const DSC=['ОБОЛОНЬ','ПОДІЛ','СТАРЕ МІСТО','ХРЕЩАТИК','МАЙДАН','ПЕЧЕРСЬК','ЛАВРА','БАТЬКІВЩИНА','ЛІВИЙ БЕРЕГ','ГІДРОПАРК','ПРОМЗОНА','ВОКАЗАЛ','ДНІПРО','ІРПІНЬ','ТРОЄЩИНА',
     'ВИГУРІВЩИНА','ДЕСНА','БРОВАР. ЛІС','ПУХІВКА','ХАРКІВСЬКИЙ','РОЖНИ','ТРИПІЛЬСЬКА Г.',
-    'МОЩУН','ВИШГОРОД','ПЕТРІВЦІ','БУЧА','БРОВАРИ','ТРИПІЛЛЯ'];
+    'МОЩУН','ВИШГОРОД','ПЕТРІВЦІ','БУЧА','БРОВАРИ','ТРИПІЛЛЯ',
+    'ШУЛЯВКА','СВЯТОШИН','АКАДЕМ.','ЛИБІДСЬКА','ДЕМІЇВСЬКА','ІПОДРОМ','ВИШНЕВЕ','ГОЛОСІЇВ'];
   const LMNS={sophia_cath:'СОФІЯ',sophia_bell:'СОФІЯ-ДЗВ',golden_gate:'ЗОЛОТІ ВОРОТА',maidan_col:'МОНУМЕНТ',
     lachida:'ЛАЧІДА',lavra_cath:'УСПЕНСЬКИЙ',lavra_bell:'ЛАВРА-ДЗВ',lavra_refect:'ТРАПЕЗНА',caves_chapel:'ПЕЧЕРИ',
     st_andrew:'АНДРІЇВСЬКА',motherland:'Б.-МАТИ',museum:'МУЗЕЙ',gostyny:'ГОСТИННИЙ',samson:'САМСОН',chapel:'КАПЛИЦЯ'};
@@ -819,7 +920,7 @@ IB.GFX=(function(){
       out.lm.push({x:l.x+l.wT/2,y:l.y+l.dT/2,n:LMN[l.key]||l.key.toUpperCase()});
     }
     for(const t of W.towers)out.tw.push({x:t.x,y:t.y,n:t.n});
-    if(W.base)out.base={x:W.base.x,y:W.base.y,n:'БАЗА ММ13 • КПІ'};
+    if(W.base)out.base={x:W.base.x,y:W.base.y,n:'БАЗА ВВ13 • КПІ'};
     /* БАТЧ 14: АЗС, FN<, СТАДІОНИ */
     for(const gs of W.gas||[])out.gas.push({x:gs.x,y:gs.y,n:gs.n});
     for(const l of W.lms){
@@ -854,7 +955,8 @@ IB.GFX=(function(){
   }
   /* ---- БАТЧ 13: оверлей РАЙОНІВ (кольорові зони + межі) — будується один раз на місто ---- */
   const ZCOL=['#39506b','#54406e','#6b5632','#6e6a3a','#75602f','#6b423a','#554868','#6e3f42','#465046','#406050','#4f4f3c','#404050','#26435e','#33523c','#5c4a8a','#8a5a3a','#1e3e68','#1e4a28','#3e6848','#4a5868','#6e5a30','#5a5040',
-    '#2e4a32','#4a4238','#3e5242','#544430','#3c4a5c','#504434'];
+    '#2e4a32','#4a4238','#3e5242','#544430','#3c4a5c','#504434',
+    '#5a5468','#4e6258','#445866','#6e5a4a','#64503e','#5e6a44','#6a5638','#2e5a30'];
   let _zov=null,_zovW=null;
   function zoneOv(){
     const W=IB.CWORLD;
@@ -1000,11 +1102,11 @@ IB.GFX=(function(){
         if(x<mx-10||x>mx+mw+10||y<my-10||y>my+mh+10)continue;
         g.fillStyle=NOW%400<200?'#38b8d8':'#1a5a70';g.beginPath();g.moveTo(x,y-7);g.lineTo(x+5,y+4);g.lineTo(x-5,y+4);g.closePath();g.fill();
       }
-      /* --- БАЗА ММ13 --- */
+      /* --- БАЗА ВВ13 --- */
       if(W.base){
         const[x,y]=P(W.base.x,W.base.y);
         g.fillStyle='#38d8b0';g.fillRect(x-5,y-5,10,10);g.fillStyle='#0b0d14';g.font='bold 7px monospace';g.textAlign='center';g.fillText('B',x,y+3);
-        label('ММ13 • КПІ',x+8,y+3,'#38d8b0');
+        label('ВВ13 • КПІ',x+8,y+3,'#38d8b0');
       }
       /* --- БАТЧ 14: АЗС (оранжеві Ф) --- */
       for(const gs of W.gas||[]){

@@ -170,7 +170,7 @@ IB.LM = (function(){
     IB.speck(g,f.Wc[0]-4,f.N[1]-2,40,f.hpx+6,P.r1,16,3);
   });
   /* ================= 5. МАЙДАН: КОЛОНА ================= */
-  LM('maidan_col',1,1,84,100,(g,f)=>{
+  LM('maidan_col',3,3,84,100,(g,f)=>{
     const cx=(f.N[0]+f.S[0])/2, top=f.N[1]-4;
     // plinth
     IB.PA(g,[[cx-12,top+8],[cx+12,top+8],[cx+8,top+14],[cx-8,top+14]],P.c3);
@@ -236,7 +236,7 @@ IB.LM = (function(){
     IB.P(g,f.S[0]-6,f.S[1]+14,12,12,P.d02);IB.P(g,f.S[0]-4,f.S[1]+16,8,3,P.y3);
   });
   /* Фонтан Самсона */
-  LM('samson',1,1,14,18,(g,f)=>{
+  LM('samson',2,2,14,18,(g,f)=>{
     const cx=(f.N[0]+f.S[0])/2;
     IB.PA(g,[[cx-9,f.N[1]+4],[cx+9,f.N[1]+4],[cx+13,f.N[1]+8],[cx+9,f.N[1]+12],[cx-9,f.N[1]+12],[cx-13,f.N[1]+8]],P.c3);
     IB.O(g,cx,f.N[1]+8,9,5,P.w3);
@@ -256,7 +256,7 @@ IB.LM = (function(){
     IB.P(g,cx-1,top-4,2,10,P.rd3);
     IB.O(g,cx,top-6,2,2,P.rd3);
   },0);
-  /* ================= БАЗА ММ13 • КПІ ================= */
+  /* ================= БАЗА ВВ13 • КПІ ================= */
   LM('mm13',4,3,36,20,(g,f)=>{
     // головний корпус: бетон, укріплений мішками, вікна забиті дошками
     IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+f.hpx],[f.Wc[0],f.Wc[1]+f.hpx]],P.c3);
@@ -274,11 +274,11 @@ IB.LM = (function(){
     const dx=f.S[0]-16,dy=f.S[1]+f.hpx-18;
     IB.P(g,dx,dy,12,14,P.d01);IB.P(g,dx+1,dy+1,5,12,P.b3);IB.P(g,dx+7,dy+1,4,12,P.b2);
     IB.P(g,dx-3,dy-4,18,4,P.gr2);
-    // напис ММ13 над входом (білі літери на табличці)
+    // напис ВВ13 над входом (білі літери на табличці)
     IB.P(g,dx+14,dy-3,30,12,P.d02);IB.P(g,dx+15,dy-2,28,10,P.u2);
-    const M={'М':[[0,0],[0,1],[0,2],[0,3],[1,1],[2,0],[2,1],[2,2],[2,3]],'1':[[0,1],[1,0],[1,1],[1,2],[1,3],[2,3]],'3':[[0,0],[1,0],[2,1],[1,2],[0,2],[1,3],[2,3]]};
+    const M={'В':[[0,0],[0,1],[0,2],[0,3],[1,0],[2,0],[2,1],[1,1],[1,2],[2,2],[2,3],[1,3]],'М':[[0,0],[0,1],[0,2],[0,3],[1,1],[2,0],[2,1],[2,2],[2,3]],'1':[[0,1],[1,0],[1,1],[1,2],[1,3],[2,3]],'3':[[0,0],[1,0],[2,1],[1,2],[0,2],[1,3],[2,3]]};
     let mx=dx+17;
-    for(const ch of 'ММ13'){for(const p of (M[ch]||[]))IB.P(g,mx+p[0],dy+p[1],1,1,P.wht);mx+=5;}
+    for(const ch of 'ВВ13'){for(const p of (M[ch]||[]))IB.P(g,mx+p[0],dy+p[1],1,1,P.wht);mx+=5;}
     // дах: парапет + антена + водонапірний бак
     IB.P(g,f.N[0]-4,f.N[1]-6,f.wT*16+10,6,P.gr2);
     IB.P(g,f.N[0]+18,f.N[1]-16,2,12,P.m3);IB.O(g,f.N[0]+19,f.N[1]-18,2,2,P.rd3);
@@ -398,5 +398,44 @@ IB.LM = (function(){
     SPR_TEMP={c,ax:32,ay:50};
   })();
   function SPR_TEMP(){}
+  /* ================================================================
+     СПРАВЖНІ СИЛУЕТИ ПАМ'ЯТОК (малюнки користувача, assets/kyiv/)
+     Кожен спрайт має "газон"-ромб: pw = його ширина у пікселях,
+     (px,py) = центр газону. Масштаб підганяє газон під footprint,
+     рендер у gfx.js кладе центр газону на центр ромба тайлів.
+     До завантаження малюється процедурний фолбек (вище).
+     ================================================================ */
+  const LMIMG={
+    maidan_col:{f:'independence',pw:226,px:112,py:217},
+    motherland:{f:'motherland',pw:241,px:127,py:225},
+    lavra_cath:{f:'lavra_cath',pw:226,px:114,py:176},
+    lavra_bell:{f:'lavra_bell',pw:239,px:119,py:225},
+    lavra_refect:{f:'lavra_refect',pw:244,px:121,py:173},
+    caves_chapel:{f:'caves_chapel',pw:217,px:120,py:182},
+    sophia_cath:{f:'sophia_cath',pw:265,px:132,py:170},
+    sophia_bell:{f:'sophia_bell',pw:222,px:110,py:180},
+    golden_gate:{f:'golden_gate',pw:233,px:116,py:155},
+    lachida:{f:'lachida',pw:246,px:122,py:155},
+    st_andrew:{f:'st_andrew',pw:240,px:122,py:182},
+    gostyny:{f:'gostyny',pw:217,px:116,py:110},
+    samson:{f:'samson',pw:235,px:117,py:132},
+    stadium:{f:'stadium_lob',pw:232,px:116,py:158},
+    stadium2:{f:'stadium_troy',pw:229,px:121,py:173},
+    chapel:{f:'chapel',pw:90,px:44,py:131},
+    chapel2:{f:'chapel2',pw:88,px:43,py:118},
+    chapel3:{f:'chapel3',pw:101,px:50,py:105},
+    mm13:{f:'base_vv13',pw:279,px:139,py:142},
+  };
+  for(const k in LMIMG){
+    const cfg=LMIMG[k], d=BIG[k];
+    if(!d)continue;
+    d.lmS=((d.wT+d.dT)*16)/cfg.pw;      /* газон спрайта = ромб footprint */
+    d.lmPX=cfg.px; d.lmPY=cfg.py;
+    d.hpx=Math.round(cfg.py*d.lmS)||d.hpx; /* висота для тіні */
+    const im=new Image();
+    im.onload=()=>{d.img=im;};
+    im.onerror=()=>{/* лишається процедурний силует */};
+    im.src='assets/kyiv/'+cfg.f+'.png';
+  }
   return BIG;
 })();

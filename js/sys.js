@@ -44,61 +44,63 @@ IB.WX.next=function(){
 
 /* ---------- 13 СЮЖЕТНИХ МІСІЙ (інтегровані у відкритий світ) ---------- */
 IB.MISSIONS=[
- {t:'ОСТАННІЙ ВИХІД',x:31,y:29,r:1.6,zone:'ОБОЛОНЬ',
+ {t:'ОСТАННІЙ ВИХІД',x:467,y:249,r:1.6,zone:'ОБОЛОНЬ',
   d:'Віктор Легенд Хоменко. 12 днів тому Київ замовк. У квартирі ще тикає годинник, а рація ловить останній сигнал: «Кто-нибудь… ответьте…»',
   lore:'РАЦІЯ: «…тут Батьківщина-Мати, музей-заповідник, працює останній передавач. Хто почує — ідіть на південні пагорби. Виживання — це сигнал.»',
   reward:{}},
- {t:'АПТЕКА НА ОБЕЛОНІ',x:48,y:45,r:1.8,zone:'ОБОЛОНЬ',
+ {t:'АПТЕКА НА ОБЕЛОНІ',x:472,y:251,r:1.8,zone:'ОБОЛОНЬ',
   d:'Аптечка на Минській розграбована наполовину. Заражені чергують біля вітрин, але в задніх ящиках ще є знеболювальне.',
   lore:'Ти зібрав медикаменти. Руки тремтять, але рація шепоче дякуючу тишу.',
   reward:{medkit:2,bandage:2}},
- {t:'ПАЛЬНЕ ДЛЯ ВИЖИВАННЯ',x:66,y:52,r:2.0,zone:'ОБОЛОНЬ',
+ {t:'ПАЛЬНЕ ДЛЯ ВИЖИВАННЯ',x:513,y:231,r:2.0,zone:'ОБОЛОНЬ',
   d:'Річковий порт Оболоні. У старих бочках і каністрах — пальне. Без нього не буде ні генератора, ні втечі.',
   lore:'Каністри повні. Генератор у схованці тепер живий.',
   reward:{fuel:2,parts:1}},
- {t:'МІСТ ЧЕРЕЗ ДНІПРО',x:180,y:104,r:2.2,zone:'ЛІВИЙ БЕРЕГ',
+ {t:'МІСТ ЧЕРЕЗ ДНІПРО',x:560,y:410,r:2.2,zone:'ЛІВИЙ БЕРЕГ',
   d:'Метроміст — єдиний шлях на лівий берег. Внизу Дніпро, на полотні — покинуті машини і щось, що сичить у темряві.',
   lore:'Ти перетнув Дніпро. Лівий берег тихий, але тиша тут — неправильна.',
   reward:{ammo:12}},
- {t:'ТАБІР НА ГІДРОПАРКУ',x:158,y:133,r:2.0,zone:'ГІДРОПАРК',
+ {t:'ТАБІР НА ГІДРОПАРКУ',x:598,y:420,r:2.0,zone:'ГІДРОПАРК',
   d:'Серед акацій острова — вогнище вцілілих. Вони діляться водою і новинами: велика орда збиралася на Майдані.',
   lore:'Сергій: «Тримайся острова вночі. Місто — не твій друг.»',
   reward:{water:2,food:2}},
- {t:'ВОДА ДЛЯ ТАБОРУ',x:116,y:84,r:2.0,x2:158,y2:133,zone:'ПОДІЛ',
+ {t:'ВОДА ДЛЯ ТАБОРУ',x:517,y:381,r:2.0,x2:598,y2:420,zone:'ПОДІЛ',
   d:'Насос Річкового вокзалу зламаний. Частину насоса обіцяли за лишити собі бракувальники з підвалу… Знайди частину і віднеси до табору на Гідропарку.',
   lore:'Оля з табору дивиться на частину насоса: «Тепер вода буде. Ти — не байдужий. Це рідкість.»',
   reward:{pills:1,ammo:8},
   two:true},
- {t:'ВРЯТУВАТИ РАДІСТА',x:204,y:84,r:2.0,zone:'ЛІВИЙ БЕРЕГ',
+ {t:'ВРЯТУВАТИ РАДІСТА',x:630,y:330,r:2.0,zone:'ЛІВИЙ БЕРЕГ',
   d:'Русанівка. У панельній дев’ятиповерсі застряг радіст із передавача. Ключ-картка вхідних дверей — у сусідів. GUARDIAN не дає проходу.',
   lore:'Радіст передав тобі підсилювач сигналу. Тепер вежі чують краще.',
   reward:{radio_p:1,ammo:15}},
- {t:'СИГНАЛ З МАЙДАНУ',x:141,y:150,r:1.6,zone:'МАЙДАН НЕЗАЛЕЖНОСТІ',
+ {t:'СИГНАЛ З МАЙДАНУ',x:503,y:381,r:1.6,zone:'МАЙДАН НЕЗАЛЕЖНОСТІ',
   d:'Колона Незалежності. Під нею — барикади, під переходами — документи штабу цивільного захисту.',
   lore:'Документи: «Сектор Майдан — 0 живих. Сектор Лавра — ІНШІ. Ідіть до печер.»',
   reward:{docs:1,ammo:10}},
- {t:'ХРЕЩАТИК: ЗАКЛАД',x:120,y:152,r:1.8,zone:'ХРЕЩАТИК',
+ {t:'ХРЕЩАТИК: ЗАКЛАД',x:503,y:366,r:1.8,zone:'ХРЕЩАТИК',
   d:'Супермаркет на Хрещатику. Полиці вигнуті від часу, але консерви ще стоять рядами — як солдати.',
   lore:'Рюкзак вага на 3 кілограми важчий. Це — життя на тиждень.',
   reward:{food:3,water:2}},
- {t:'ЗОЛОТІ ВОРОТА: ПІДМУРКИ',x:64,y:141,r:1.5,zone:'СТАРЕ МІСТО',
+ {t:'ЗОЛОТІ ВОРОТА: ПІДМУРКИ',x:488,y:352,r:1.5,zone:'СТАРЕ МІСТО',
   d:'Під Золотими Воротами — княжі підмурки. Хтось із вчених сховав там дослідницький схов і ключ-картку.',
   lore:'У підмурках — пахне землею і воском. Ключ-картка твоя.',
   reward:{keycard:1,ammo:10}},
- {t:'СОФІЯ: ДЗВІНИЦЯ',x:90,y:131,r:1.6,zone:'СТАРЕ МІСТО',
+ {t:'СОФІЯ: ДЗВІНИЦЯ',x:475,y:334,r:1.6,zone:'СТАРЕ МІСТО',
   d:'Дзвіниця Софійського собору. З верхнього ярусу видно весь Київ: Дніпро, Лавру, Монумент. Звідси місто — мапа.',
   lore:'З дзвіниці ти бачиш, як орда повільно стікає до промзони. Мапа в голові — точніша за будь-які документи.',
   reward:{bandage:2,pills:1}},
- {t:'ЛАВРА: ПЕЧЕРИ',x:151,y:186,r:1.5,zone:'КИЄВО-ПЕЧЕРСЬКА ЛАВРА',
+ {t:'ЛАВРА: ПЕЧЕРИ',x:533,y:428,r:1.5,zone:'КИЄВО-ПЕЧЕРСЬКА ЛАВРА',
   d:'Дальні печери Лаври. За замкненими ґратами — дослідницька зона: столи, пробірки, прилади. І GUARDIAN у рясі.',
   lore:'Журнал дослідника: «Зразок 7 активований. ГЕТЬ ЗВІДТИ.» Ключ від музею Монумента — в ящику.',
   reward:{ammo:15,medkit:1}},
- {t:'БАТЬКІВЩИНА-МАТИ: ПЕРЕДАЧА',x:152,y:199,r:2.0,zone:'БАТЬКІВЩИНА-МАТИ',
+ {t:'БАТЬКІВЩИНА-МАТИ: ПЕРЕДАЧА',x:527,y:464,r:2.0,zone:'БАТЬКІВЩИНА-МАТИ',
   d:'Музей під Монументом. Останній передавач Києва. Щит і меч над містом. Піднімись — і подай сигнал.',
   lore:'Ти натискаєш ключ. Антени Монумента сяють. «Тут Київ. Ми ще тут. Хто почує — живий. Ідіть до нас.» Останній сигнал передано.',
   reward:{},
   final:true},
 ];
+/* ГЕО-ПЕРЕГЕНЕРАЦІЯ: координати місій задані у фінальній системі нової карти (зсув не потрібен) */
+
 
 /* ---------- ЛУТ ---------- */
 IB.LOOT={
@@ -122,7 +124,7 @@ IB.RECIPES=[
  {id:'bandage',n:'БИНТ',req:{cloth:1,alcohol:1}},
  {id:'molotov',n:'КОКТЕЛЬ МОЛОТОВА',req:{bottle:1,fuel:1,cloth:1}},
  {id:'medkit',n:'АПТЕЧКА',req:{bandage:2,alcohol:1}},
- {id:'ammo10',n:'ПАТРОНИ 5.45 ×10',req:{parts:2,cloth:1},out:{id:'ammo',n:10},base:1},   /* крафт тільки на базі ММ13 */
+ {id:'ammo10',n:'ПАТРОНИ 5.45 ×10',req:{parts:2,cloth:1},out:{id:'ammo',n:10},base:1},   /* крафт тільки на базі ВВ13 */
  {id:'grenade',n:'ГРАНАТА РГД',req:{parts:1,fuel:1,cloth:1},base:1},
 ];
 
@@ -196,6 +198,39 @@ IB.SYS={
     IB.NOISE.push({x:p.x,y:p.y,r:2,t:'door'});
     IB.toast('ВИЙШОВ НА ВУЛИЦЮ — ОЗИРНИСЯ','dim');
   },
+  /* ---------- БАТЧ 17: БАЗА ВВ13 • КПІ — ЗАЙТИ ВСЕРЕДИНУ (як у будинок) ---------- */
+  enterBase(){
+    const p=IB.PL;
+    if(p.car)return;
+    if(IB.INT){IB.SYS.exitInterior();return;}
+    IB.CPOS={x:p.x,y:p.y};
+    IB.INT={bi:-1,floor:0,base:true};
+    const W=IB.buildBase();
+    const B=IB.CWORLD.base;
+    W.exitTo={x:B.x,y:B.y+1.6};
+    IB.layer='interior';IB.WORLD=W;
+    IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.survivors=[];IB.ENTS.throws=[];
+    const dp=W.props.find(q=>q.meta==='exit');
+    const f=IB.snapFree(dp?dp.x:W.W/2,dp?(dp.y-1):W.H/2);
+    p.x=f.x;p.y=f.y;
+    IB.cam.x=p.x;IB.cam.y=p.y;
+    IB.G.spawn={x:IB.CPOS.x,y:IB.CPOS.y,n:'БАЗА ВВ13'};
+    IB.AUDIO.sfx('door');
+    IB.banner('БАЗА ВВ13 • КПІ — ТИ ВСЕРЕДИНІ');
+    IB.toast('ВЕРСТАК — КРАФТ • ЛІЖКО — ВІДПОЧИНОК • СКЛАД • РАДІО 103.1 • ТЕРМІНАЛ — ЗБЕРЕГТИ','gold');
+    IB.toast('ВИХІД — ЖОВТА СТРІЛКА НАД ДВЕРЯМИ (E)','dim');
+    IB.SYS.save();
+  },
+  /* радіо 103.1 всередині бази: ефір листів, коли квест зібрано */
+  radio103(){
+    const G=IB.G;
+    if(IB.MAIL&&IB.MAIL.progress().read>=IB.MAIL.TOTAL&&!G.flags.mailFin){IB.MAIL.finalBroadcast();return;}
+    IB.dialog('РАДІО 103.1 • НІЧНА ГОЛОСНА','Передавач бази ВВ13 гуде. Крізь шипіння — шепіт Світлани Гуменюк: читає недоставлені листи Києва.\n\n(Збери ВСІ листи квесту «НЕДОСТАВЛЕНІ» — і постав їх в ефір звідси.)',[
+      {t:'СЛУХАТИ ЕФІР',f:()=>{IB.toast('«…Вокзальна, 9. Пошта має працювати…»','dim');IB.AUDIO.sfx('radio');}},
+      {t:'ЗАКРИТИ',f:()=>{}},
+    ]);
+    IB.AUDIO.sfx('radio');
+  },
   /* ---------- БАТЧ 13: ІНТЕР'ЄРИ — ЗАХОДУ В БУДІВЛЮ, ЗАЧИСТКА, ЗАХОПЛЕННЯ ---------- */
   enterBuilding(pr){
     const bi=pr.bld;
@@ -245,26 +280,33 @@ IB.SYS={
     IB.SYS.save();
   },
   exitInterior(){
-    const bi=IB.INT.bi;
-    const b=IB.CWORLD.blds[bi];
     const p=IB.PL;
+    const wasBase=!!(IB.INT&&IB.INT.base);
+    const bi=IB.INT?IB.INT.bi:-1;
+    let dp=null;
+    if(wasBase){dp=IB.WORLD.exitTo||{x:IB.CWORLD.base.x,y:IB.CWORLD.base.y+1.6};}
+    else{const b=IB.CWORLD.blds[bi];dp=b.door||{x:b.x,y:b.y+b.dT};}
     IB.layer='city';IB.WORLD=IB.CWORLD;IB.INT=null;
     IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.survivors=[];IB.ENTS.throws=[];
-    const dp=b.door||{x:b.x,y:b.y+b.dT};
     const f=IB.snapFree(dp.x,dp.y+0.9);
     p.x=f.x;p.y=f.y;
     IB.cam.x=p.x;IB.cam.y=p.y;
-    IB.bldState(bi).floor=0;
+    if(!wasBase){
+      IB.bldState(bi).floor=0;
+      const st=IB.bldState(bi);
+      IB.banner(st.cleared?'ЗВІЛЬНЕНА БУДІВЛЯ • ВИХІД':'ВИЙШОВ НА ВУЛИЦЮ • ОЗИРНИСЬ');
+    } else {
+      IB.banner("БАЗА ВВ13 • ВИЙШОВ НА ПОДВІР'Я");
+    }
     IB.AUDIO.sfx('door');
     IB.NOISE.push({x:p.x,y:p.y,r:2,t:'door'});
-    const st=IB.bldState(bi);
-    IB.banner(st.cleared?'ЗВІЛЬНЕНА БУДІВЛЯ • ВИХІД':'ВИЙШОВ НА ВУЛИЦЮ • ОЗИРНИСЬ');
     IB.SYS.save();
   },
   clearedCheck(){
     const W=IB.WORLD,G=IB.G;
     if(!W||!W.interior||!W.zdefs)return;
     const bi=W.bld;
+    if(bi==null||bi<0)return;               /* база ВВ13 — без заражених */
     const st=IB.bldState(bi);
     if(st.cleared)return;
     const b=IB.CWORLD.blds[bi];
@@ -329,7 +371,7 @@ IB.SYS={
     }
   },
   workbench(){
-    IB.dialog('ВЕРСТАК • МАЙСТЕРНЯ','Робочий стіл з інструментами. Генератор гудить. Тут можна крафтити патрони з запчастин і збирати приладдя.',[
+    IB.dialog('ВЕРСТАК • МАЙСТЕРНЯ БАЗИ ВВ13','Робочий стіл з інструментами. Генератор гудить. Тут можна крафтити патрони з запчастин і збирати приладдя.',[
       {t:'КРАФТ (ПАТРОНИ, ГРАНАТИ, БИНТИ)',f:()=>{IB.MAIN&&IB.MAIN.openInv&&IB.MAIN.openInv();}},
       {t:'ЗАКРИТИ',f:()=>{}},
     ]);
@@ -348,7 +390,7 @@ IB.SYS={
     G.survT=IB.rnd(70,110);G.atBase=false;
     IB.clearMissionAreas();
     IB.MAIL&&IB.MAIL.spawn&&IB.MAIL.spawn();   /* квест «НЕДОСТАВЛЕНІ»: конверти по районах */
-    const sp=IB.snapFree(91.5,111.5);   /* двір на Оболоні (батч 16: контент зсунутий на +60,+80) */
+    const sp=IB.snapFree(467.5,249.5);   /* двір на Оболоні (гео-перегенерація: справжня мапа) */
     G.spawn={x:sp.x,y:sp.y};
     IB.PL.x=sp.x;IB.PL.y=sp.y;
     G.visited[0]=true;
@@ -372,7 +414,11 @@ IB.SYS={
         if(pr.meta==='exit'&&d<1.8)out.push({d,label:'E — ВИЙТИ НА ВУЛИЦЮ',act:()=>IB.SYS.exitInterior(),kind:'exit'});
         else if(pr.meta==='fup'&&d<1.8)out.push({d,label:'E — СХОДИ ВГОРУ (ПОВЕРХ '+(IB.INT.floor+2)+' З '+W.floors+')',act:()=>IB.SYS.enterFloor(IB.INT.floor+1),kind:'st'});
         else if(pr.meta==='fdown'&&d<1.8)out.push({d,label:'E — СХОДИ ВНИЗ (ПОВЕРХ '+IB.INT.floor+')',act:()=>IB.SYS.enterFloor(IB.INT.floor-1),kind:'st'});
-        else if(pr.t==='furn_bed'&&d<1.6&&IB.bldState(W.bld).cleared)out.push({d,label:'E — ВІДПОЧИТИ (ДО 08:00, +40 HP)',act:()=>IB.SYS.rest(),kind:'rest'});
+        else if(pr.t==='furn_bed'&&d<1.6&&(W.bld<0||IB.bldState(W.bld).cleared))out.push({d,label:'E — ВІДПОЧИТИ (ДО 08:00, +40 HP)',act:()=>IB.SYS.rest(),kind:'rest'});
+        else if(pr.meta==='radio103'&&d<2.0)out.push({d,label:'E — РАДІО 103.1 «НІЧНА ГОЛОСНА» • ЕФІР ЛИСТІВ',act:()=>IB.SYS.radio103(),kind:'radio'});
+        else if(pr.meta==='stash'&&d<1.6)out.push({d,label:'E — СКЛАД БАЗИ ВВ13 — ПОКЛАСТИ / ЗАБРАТИ',act:()=>IB.SYS.stashUI(),kind:'stash'});
+        else if(pr.meta==='save'&&d<1.6)out.push({d,label:'E — ТЕРМІНАЛ: ЗБЕРЕГТИ ГРУ',act:()=>{IB.SYS.save();IB.banner('ГРУ ЗБЕРЕЖЕНО НА БАЗІ ВВ13');IB.AUDIO.sfx('sel');},kind:'save'});
+        else if(pr.meta==='maptbl'&&d<1.6)out.push({d,label:'E — ПЛАН МІСТА (ВЕЛИКА КАРТА)',act:()=>{IB.MAIN&&IB.MAIN.openMap&&IB.MAIN.openMap();},kind:'map'});
         else if(pr.meta==='craft'&&d<1.8)out.push({d,label:'E — ВЕРСТАК: КРАФТ ПАТРОНІВ/ПРИЛАДЬ',act:()=>IB.SYS.workbench(),kind:'craft'});
         else if(pr.loot&&!pr.looted&&d<1.4)out.push({d,label:'E — ОГЛЯНУТИ '+(pr.t==='shelf'?'ПОЛИЦЮ':pr.t==='dumpster'?'КОНТЕЙНЕР':pr.t==='barrels'?'БОЧКИ':pr.t==='crate'?'ЯЩИК':''),act:()=>IB.SYS.search(pr),kind:'loot'});
       }
@@ -400,6 +446,7 @@ IB.SYS={
           ?'E — ЗАЙТИ В БУДІНОК (БЕЗПЕЧНО • МОЖНА СХОВАТИСЬ)'
           :'E — УВІЙТИ В БУДІВЛЮ • '+(bb.floors||2)+' ПОВЕРХИ • ЗАЧИСТИТИ',act:()=>IB.SYS.enterBuilding(pr),kind:'enter'});
       }
+      else if(pr.meta==='vv13'&&city&&d<1.6)out.push({d,label:'E — БАЗА ВВ13 • КПІ — ЗАЙТИ ВСЕРЕДИНУ (СКЛАД • КРАФТ • ВІДПОЧИНОК)',act:()=>IB.SYS.enterBase(),kind:'base'});
       else if(pr.meta==='pass'&&city&&d<1.25)out.push({d,label:'E — СПУСТИТИСЯ У ПІДЗЕМНИЙ ПЕРЕХІД',act:()=>IB.SYS.passage(pr),kind:'pass'});
       else if(pr.meta==='pump'&&city&&d<1.5)out.push({d,label:'E — АЗС: ЗАПРАВКА АВТО (КАНІСТРИ: '+IB.SYS.fuelCount()+')',act:()=>IB.SYS.refuel(pr),kind:'pump'});
       else if(city&&pr.loot==='gate'&&d<1.3)out.push({d,label:'E — СПУСТИТИСЯ ДО ПІДМУРКІВ',act:()=>IB.SYS.deep(pr,'ПІДМУРКИ ЗОЛОТИХ ВОРІТ'),kind:'deep'});
@@ -424,13 +471,9 @@ IB.SYS={
       if(s.hidden)continue;
       const d=IB.dist(p.x,p.y,s.x,s.y);
       if(s.state==='help'&&d<1.7)out.push({d,label:'E — ЗАБРАТИ З СОБОЮ: '+s.name,act:()=>IB.SYS.recruit(s),kind:'surv'});
-      else if(s.state==='follow'&&d<2.2)out.push({d,label:s.name+' — ІДЕ ЗА ТОБОЮ • ВЕДИ НА БАЗУ ММ13',act:()=>{},kind:'survf'});
+      else if(s.state==='follow'&&d<2.2)out.push({d,label:s.name+' — ІДЕ ЗА ТОБОЮ • ВЕДИ НА БАЗУ ВВ13',act:()=>{},kind:'survf'});
     }
-    if(city){const B=W.base;
-      if(B){const d=IB.dist(p.x,p.y,B.x,B.y);
-        if(d<2.8)out.push({d,label:'E — БАЗА ММ13 • КПІ: СКЛАД • КРАФТ • ВІДПОЧИНОК',act:()=>IB.SYS.mm13(),kind:'base'});
-      }
-    }
+    /* БАЗА ВВ13: вхід через двері на фасаді (meta 'vv13'); подвір'я лишається безпечною зою */
     out.sort((a,b)=>a.d-b.d);
     return out;
   },
@@ -649,13 +692,13 @@ IB.SYS={
       }
     }
   },
-  /* ---------- БАЗА ММ13 • КПІ: безпечне місце + склад + верстак ---------- */
+  /* ---------- БАЗА ВВ13 • КПІ: безпечне місце + склад + верстак ---------- */
   mm13(){
     const B=IB.WORLD.base,p=IB.PL;
     const sp=IB.snapFree(B.x,B.y+1.2);
-    IB.G.spawn={x:sp.x,y:sp.y,n:'БАЗА ММ13'};
+    IB.G.spawn={x:sp.x,y:sp.y,n:'БАЗА ВВ13'};
     const s=IB.G.stats;
-    IB.dialog('БАЗА ММ13 • КПІ','Безпечна зона. Калітка закрита, генератор гудить, на даху — синьо-жовтий прапор. Тут складаєш усе що зібрав, крафтиш патрони й гранати на верстаку і перепочиваєш.\n\nСТАТИСТИКА: заражених знищено '+ (p.kills||0) +' • атак пережито '+s.att+' • людей врятовано '+s.saved,[
+    IB.dialog('БАЗА ВВ13 • КПІ','Безпечна зона. Калітка закрита, генератор гудить, на даху — синьо-жовтий прапор. Тут складаєш усе що зібрав, крафтиш патрони й гранати на верстаку і перепочиваєш.\n\nСТАТИСТИКА: заражених знищено '+ (p.kills||0) +' • атак пережито '+s.att+' • людей врятовано '+s.saved,[
       {t:'ВІДПОЧИТИ (ДО 08:00, +40 HP)',f:()=>IB.SYS.rest()},
       {t:'СКЛАД — ПОКЛАСТИ / ЗАБРАТИ',f:()=>IB.SYS.stashUI()},
       {t:'ВЕРСТАК — КРАФТ (ПАТРОНИ, ГРАНАТИ)',f:()=>{IB.MAIN&&IB.MAIN.openInv&&IB.MAIN.openInv();}},
@@ -663,17 +706,17 @@ IB.SYS={
       (IB.MAIL&&IB.MAIL.progress().read>=IB.MAIL.TOTAL&&!IB.G.flags.mailFin
         ?{t:'ЕФІР 103.1 — ПОСТАВИТИ ЛИСТИ В ГОЛОС (КВЕСТ «НЕДОСТАВЛЕНІ»)',f:()=>IB.MAIL.finalBroadcast()}
         :null),
-      {t:'ЗБЕРЕГТИ ГРУ',f:()=>{IB.SYS.save();IB.banner('ГРУ ЗБЕРЕЖЕНО НА БАЗІ ММ13');IB.AUDIO.sfx('sel');}},
+      {t:'ЗБЕРЕГТИ ГРУ',f:()=>{IB.SYS.save();IB.banner('ГРУ ЗБЕРЕЖЕНО НА БАЗІ ВВ13');IB.AUDIO.sfx('sel');}},
     ].filter(Boolean));
     IB.AUDIO.sfx('radio');
   },
-  /* ---------- ВЦІЛІЛІ: крик HELP → Е — забрати → веди на ММ13 ---------- */
+  /* ---------- ВЦІЛІЛІ: крик HELP → Е — забрати → веди на ВВ13 ---------- */
   recruit(s){
     if(s.state!=='help')return;
     s.state='follow';
     IB.AUDIO.sfx('sel');
-    IB.dialog(s.name,'«ЛЕГЕНДО! Дякую тобі… Я за тобою. Тільки акуратно: заражені чують крик і бачать мене. Веди мене на базу ММ13 — це поруч з вокзалом, у КПІ.»',[{t:'ЙДИ ЗА МНОЮ',f:()=>{}}]);
-    IB.toast(s.name+' ІДЕ ЗА ТОБОЮ — ВЕДИ НА ММ13','gold');
+    IB.dialog(s.name,'«ЛЕГЕНДО! Дякую тобі… Я за тобою. Тільки акуратно: заражені чують крик і бачать мене. Веди мене на базу ВВ13 — це поруч з вокзалом, у КПІ.»',[{t:'ЙДИ ЗА МНОЮ',f:()=>{}}]);
+    IB.toast(s.name+' ІДЕ ЗА ТОБОЮ — ВЕДИ НА ВВ13','gold');
   },
   spawnSurvivorNear(){
     if(IB.layer!=='city')return;       /* вцілілі — тільки на вулицях (не метро/інтер'єр) */
@@ -755,8 +798,8 @@ IB.SYS={
   update(dt){
     const G=IB.G,p=IB.PL,W=IB.WORLD;
     if(G.mode!=='game'||!p)return;
-    /* база ММ13: чи ми в безпечній зоні (для крафту і укриття) */
-    G.atBase=!!(W.base&&IB.dist(p.x,p.y,W.base.x,W.base.y)<W.base.r);
+    /* база ВВ13: у безпечній зоні — на подвір'ї АБО всередині бази (крафт) */
+    G.atBase=!!(IB.INT&&IB.INT.base)||!!(W.base&&IB.dist(p.x,p.y,W.base.x,W.base.y)<W.base.r);
     /* ПОВІТРЯНА АТАКА */
     IB.SYS.updateRaid(dt);
     /* герої, що криять HELP */
@@ -781,13 +824,26 @@ IB.SYS={
       if(G.search.t<=0){const pr=G.search.prop;G.search=null;IB.SYS.finishSearch(pr);}
     }
     if(!p.alive){G.deaths++;return;}
-    /* голод/спрага */
+    /* голод/спрага — ГЕО-БАТЧ: без води/їжі можна прожити 10 ДНІВ (за реальністю), але рух дуже повільний.
+       Швидкість руху обмежується в ents.js (starve-множник). Тут — повільна втрата HP на нулі:
+       100 hp за 10 добу = 100/(10*DAY_LEN) на секунду (≈0.028/с при DAY_LEN=360с). */
     const inCar=!!p.car;
     p.hu=IB.clamp(p.hu-dt*(100/520)*(inCar?0.7:1),0,100);
     p.wa=IB.clamp(p.wa-dt*(100/380)*(inCar?0.7:1),0,100);
-    if(p.hu<=0||p.wa<=0)p.hp-=dt*2.2;
+    const starve=(p.hu<=0?1:0)+(p.wa<=0?1:0);
+    if(starve>0)p.hp-=dt*(100/(10*IB.DAY_LEN));
     else if(p.hu>50&&p.wa>50&&p.hp<100)p.hp=IB.M.min(100,p.hp+dt*0.9);
-    if(p.hp<=0&&p.alive){p.alive=false;G.deaths++;}
+    p.starveT=(p.starveT||0)-dt;
+    if(starve>0&&p.starveT<=0){
+      p.starveT=30;
+      if(p.hu<=0&&p.wa<=0)IB.toast('ГОЛОД І СПРАГА — РУХ ДУЖЕ ПОВІЛЬНИЙ. БЕЗ ВОДИ МОЖНА ПРОТРИМАТИСЬ ~10 ДНІВ','red');
+      else if(p.hu<=0)IB.toast('ТИ ГОЛОДУЄШ — РУХ ПОВІЛЬНИЙ (без їжі організм тримається ~10 днів)','red');
+      else IB.toast('ТИ ПОМЕРЛИВ — РУХ ПОВІЛЬНИЙ (без води можна прожити ~10 днів)','red');
+    } else if(starve===0)p.starveT=0;
+    if(p.hp<=0&&p.alive){
+      p.alive=false;G.deaths++;
+      IB.toast((p.hu<=0&&p.wa<=0)?'ТИ ЗАГИНУВ ВІД ГОЛОДУ І СПРАГИ':'ТИ ЗАГИНУВ — ВИСНАЖЕННЯ','red');
+    }
     /* зона відвідування */
     const z=W.zoneAt(IB.PL.x,IB.PL.y);
     if(!G.visited[z]){
@@ -821,7 +877,7 @@ IB.SYS={
     const metro=IB.layer==='metro';
     /* у підземці кап нижчий: тунелі страшні, але не переповнені */
     const cap=metro?IB.M.min(18,6+danger*4):IB.M.min(46,12+danger*5+IB.M.round(night*danger*2.5));
-    /* despawn далеких + заражені не заходять у безпечну зону ММ13 */
+    /* despawn далеких + заражені не заходять у безпечну зону ВВ13 */
     for(let i=E.zombies.length-1;i>=0;i--){
       const zz=E.zombies[i];
       if(IB.dist(zz.x,zz.y,p.x,p.y)>(metro?40:62))E.zombies.splice(i,1);
@@ -843,7 +899,7 @@ IB.SYS={
     const t=W.ter[W.ridx(tx,ty)];
     if(t===12||W.solid(tx,ty))return;
     if(IB.dist(x,y,p.x,p.y)<9)return;   /* не перед носом */
-    if(W.base&&IB.dist(x,y,W.base.x,W.base.y)<W.base.r+2)return;   /* біля бази ММ13 — безпечно */
+    if(W.base&&IB.dist(x,y,W.base.x,W.base.y)<W.base.r+2)return;   /* біля бази ВВ13 — безпечно */
     const night=IB.nightFactor()>=0.5;
     const danger=W.danger(W.zoneAt(tx,ty));
     if(danger===0)return;
@@ -906,7 +962,7 @@ IB.SYS={
   craft(rid){
     const r=IB.RECIPES.find(x=>x.id===rid);
     if(!r)return;
-    if(r.base&&!IB.G.atBase){IB.toast('ЦЕ РОБИТЬ ТІЛЬКИ ВЕРСТАК НА БАЗІ ММ13 • КПІ','red');return;}
+    if(r.base&&!IB.G.atBase){IB.toast('ЦЕ РОБИТЬ ТІЛЬКИ ВЕРСТАК НА БАЗІ ВВ13 • КПІ','red');return;}
     for(const k in r.req)if(!IB.hasItem(k,r.req[k])){IB.toast('НЕМА РЕСУРСІВ: '+((IB.SPR.itemsDB[k]||{}).n||k),'red');return;}
     for(const k in r.req)IB.takeItem(k,r.req[k]);
     const out=r.out||{id:r.id,n:1};
@@ -924,7 +980,7 @@ IB.SYS={
       if(IB.INT&&IB.CPOS&&IB.layer==='interior'){p={x:IB.CPOS.x,y:IB.CPOS.y,hp:p.hp,st:p.st,hu:p.hu,wa:p.wa,inv:p.inv,batt:p.batt,kills:p.kills,alive:p.alive};}
       const cars=IB.WORLD.cars.map(c=>({mdl:c.mdl,x:c.x,y:c.y,dir:c.dir,fuel:c.fuel,hp:c.hp,broken:c.broken,drivable:c.drivable,looted:c.looted}));
       localStorage.setItem('ibonarium_kyiv_save',JSON.stringify({
-        v:4,day:G.day,t:G.t,mi:G.mi,mdone:G.mdone,flags:G.flags,stash:G.stash,visited:G.visited,deaths:G.deaths,   /* v4 — батч 16: мапа 560x660, старі сейви несумісні */
+        v:5,day:G.day,t:G.t,mi:G.mi,mdone:G.mdone,flags:G.flags,stash:G.stash,visited:G.visited,deaths:G.deaths,   /* v5 — гео-перегенерація: справжня мапа 810x900, старі сейви несумісні */
         wx:{type:IB.WX.type,t:IB.WX.t},
         layer:IB.layer||'city',             /* де ти був: на поверхні чи в метро */
         lootedM:IB.layer==='metro'&&IB.MWORLD?IB.MWORLD.props.filter(pr=>pr.looted).map(pr=>pr.id):[],

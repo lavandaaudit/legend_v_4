@@ -19,21 +19,35 @@ IB.initEnts=function(){
   const W=IB.WORLD;
   IB.PL={x:91.5,y:111.5,fx:0,fy:1,dirKey:'F',hp:100,st:100,hu:80,wa:80,inv:{ammo:24,food:1,water:1,medkit:1,grenade:1,battery:1},
     slot:0,car:null,atkCd:0,shootCd:0,kickCd:0,flash:false,batt:100,alive:true,anim:0,moving:false,hurtT:0,invT:0,kills:0,shNoise:0,lowAmmoT:0};
+  /* ТЕСТ-ТЕЛЕПОРТ: index.html#x=503&y=381 — старт у заданій точці карти */
+  try{
+    const mh=(location.hash||'').match(/x=([\d.]+)(?:.*y=([\d.]+))?/);
+    if(mh&&IB.WORLD){IB.PL.x=+mh[1];IB.PL.y=+mh[2]||IB.PL.y;}
+  }catch(e){}
 };
 
 /* ---- спільний рух з колізіями (r=радіус у тайлах) ---- */
 IB.moveEnt=function(e,dx,dy,r,climbElev){
   const W=IB.WORLD;
+  /* БАТЧ 17: гравець на поверхні ВМІЄ ПЛАВАТИ — вода для нього прохідна
+     (повільно, з витратою сил; далеко від берега — тоне). Решта сутностей
+     (заражені, авто) у воду не заходять — вода для них суцільна. */
+  const canSwim=e===IB.PL&&IB.layer==='city'&&!e.car&&!IB.HIDE;
+  const passable=(tx,ty)=>{
+    if(!W.solid(tx,ty))return true;
+    if(canSwim&&W.ter[W.ridx(tx,ty)]===12)return true;   /* вода — пливе */
+    return false;
+  };
   /* АНТИ-ЗАМУРОВУВАННЯ: якщо сутність опинилась усередині суцільного тайла —
      витягуємо її в найближчий вільний, щоб рух ніколи не "вимерав" у текстурах */
-  if(W.solid(e.x|0,e.y|0)){
+  if(W.solid(e.x|0,e.y|0)&&!(canSwim&&W.ter[W.ridx(e.x|0,e.y|0)]===12)){
     const f=W.freeSpot(e.x,e.y,5);
     if(f){e.x=f.x;e.y=f.y;}
   }
   const ok=(nx,ny)=>{
     for(const[ox,oy]of[[r,0],[-r,0],[0,r],[0,-r],[r*0.7,r*0.7],[-r*0.7,r*0.7],[r*0.7,-r*0.7],[-r*0.7,-r*0.7]]){
       const tx=(nx+ox)|0,ty=(ny+oy)|0;
-      if(W.solid(tx,ty))return false;
+      if(!passable(tx,ty))return false;
       const el=W.elevAt(tx,ty),el0=W.elevAt(nx|0,ny|0);
       if(IB.M.abs(el-el0)>1)return false;
     }
@@ -141,7 +155,7 @@ IB.throwObj=function(kind){
   IB.ENTS.throws.push({kind,x:p.x,y:p.y,tx,ty,t:0});
 };
 
-/* ---- ВЦІЛІЛІ ГЕРОЇ (кричать HELP — веди їх на базу ММ13) ---- */
+/* ---- ВЦІЛІЛІ ГЕРОЇ (кричать HELP — веди їх на базу ВВ13) ---- */
 const SURVNAMES=['ОЛЕГ','МАРИНА','ТАРАС','СОЛОМІЯ','ДЕНИС','ІГОР','ЯНА','БОГДАН','ОКСАНА','МИРОСЛАВ','НАТАЛКА','ВІТЯ'];
 IB.makeSurvivor=function(x,y){
   const s={x,y,hp:55,spd:2.5,name:SURVNAMES[IB.ri(0,SURVNAMES.length-1)],
@@ -187,8 +201,9 @@ IB.updateEnts=function(dt){
   const noises=IB.NOISE;IB.NOISE=[];
   /* --- гравець --- */
   if(p.alive&&!p.car){
-    /* щокадрова перевірка: якщо гравець всередині суцільного тайла — миттєве витягування */
-    if(W.solid(p.x|0,p.y|0)){
+    /* щокадрова перевірка: якщо гравець всередині суцільного тайла — миттєве витягування
+       (у воді НЕ витягуємо — гравець плаває, батч 17) */
+    if(W.solid(p.x|0,p.y|0)&&W.ter[W.ridx(p.x|0,p.y|0)]!==12){
       const f=W.freeSpot(p.x,p.y,5);
       if(f){p.x=f.x;p.y=f.y;}
     }
@@ -204,18 +219,48 @@ IB.updateEnts=function(dt){
     } else {
       const inp=IB.Input.moveVec();
       let dx=inp.x,dy=inp.y;
+      /* БАТЧ 17: ПЛАВАННЯ — вода на поверхні міста */
+      const wtx=p.x|0,wty=p.y|0;
+      p.swim=IB.layer==='city'&&!p.car&&W.ter[W.ridx(wtx,wty)]===12;
+      if(p.swim){
+        /* у воді: повільно, сила тане швидко; на нулі — починає тонути */
+        if(p.moving||dx||dy){
+          p.drownT=(p.drownT||0);
+        }
+        p.swimT=(p.swimT||0)+dt;
+      } else {p.swimT=0;p.drownT=0;}
       const run=IB.Input.keys.shift&&p.st>4&&(dx||dy);
-      const spd=(run?5.4:2.9)*dt;
+      let spd=(run?5.4:2.9)*dt;
+      if(p.swim)spd*=0.42;                       /* у воді 4-5 разів повільніше */
+      /* ГЕО-БАТЧ: виснаження — без води/їжі рух ДУЖЕ повільний (виживаєш 10 днів, але ледве ходиш) */
+      const starve=(p.hu<=0?1:0)+(p.wa<=0?1:0);
+      if(starve===2)spd*=0.42;
+      else if(starve===1)spd*=0.58;
+      else if(p.hu<25||p.wa<25)spd*=0.85;
       p.moving=!!(dx||dy);
       if(p.moving){
         const l=IB.M.hypot(dx,dy);dx/=l;dy/=l;p.fx=dx;p.fy=dy;
         p.dirKey=IB.M.abs(dx)>IB.M.abs(dy)?(dx>0?'R':'L'):(dy>0?'F':'B');
         IB.moveEnt(p,dx*spd,dy*spd,0.26,true);
-        p.anim+=dt*(run?11:6.5);
+        p.anim+=dt*(p.swim?4:(run?11:6.5));
         p.shNoise+=dt;
         if(p.shNoise>0.5){p.shNoise=0;IB.NOISE.push({x:p.x,y:p.y,r:run?5:2.2,t:'step'});}
+        if(p.swim&&IB.rnd(0,1)<0.25)IB.ENTS.parts.push({x:p.x+IB.rnd(-0.4,0.4),y:p.y+IB.rnd(-0.3,0.3),vx:IB.rnd(-0.4,0.4),vy:IB.rnd(-0.4,0.4),ttl:0.5,c:'#b8d8f0'});
       }
+      if(p.swim){
+        p.st=IB.clamp(p.st-9*dt,0,100);          /* плавання виснажує */
+        if(p.st<=0){
+          p.drownT=(p.drownT||0)+dt;
+          p.hp-=dt*7;                            /* ТОНЕШЬ */
+          p.hurtT=IB.M.max(p.hurtT,0.4);
+          p.drnToast=(p.drnToast||0)-dt;
+          if(p.drnToast<=0){p.drnToast=2;IB.toast('ТИ НЕПАВ! СИЛИ ВИЧЕРПАНИ — ГРЕБИ ДО БЕРЕГА!','red');IB.AUDIO.sfx('hurt');}
+          if(p.hp<=0&&p.alive){p.hp=0;p.alive=false;IB.toast('ТИ ВТОНУВ У '+ (W.zoneName(W.zoneAt(p.x|0,p.y|0))) ,'red');}
+        }
+        if(IB.rnd(0,1)<0.02)IB.ENTS.parts.push({x:p.x+IB.rnd(-0.5,0.5),y:p.y+IB.rnd(-0.4,0.4),vx:0,vy:0,ttl:0.6,c:'#e8f4ff'});
+      } else {
       p.st=IB.clamp(p.st+(run?-14:8)*dt,0,100);
+      }
       p.atkCd=IB.M.max(0,p.atkCd-dt);
       p.shootCd=IB.M.max(0,(p.shootCd||0)-dt);
       p.invT=IB.M.max(0,(p.invT||0)-dt);          /* і-фрейми після удару */
@@ -426,13 +471,13 @@ IB.updateEnts=function(dt){
         s.moving=true;s.anim+=dt*8;
       }
       if(zD<3.5){s.screamT-=dt;if(s.screamT<=0){s.screamT=2.2;IB.AUDIO.sfx('growl');IB.toast(s.name+': «ЗАРАЖЕНІ ПОБЛИЗУ!»','red');}}
-      /* ДОВЕЛИ ДО ММ13 — герой у безпеці */
+      /* ДОВЕЛИ ДО ВВ13 — герой у безпеці */
       const B=W.base;
       if(B&&IB.dist(s.x,s.y,B.x,B.y)<B.r-1.2){
         E.survivors.splice(i,1);
         IB.G.stats.saved=(IB.G.stats.saved||0)+1;
         IB.AUDIO.sfx('mission');
-        IB.banner(s.name+' У БЕЗПЕЦІ • БАЗА ММ13');
+        IB.banner(s.name+' У БЕЗПЕЦІ • БАЗА ВВ13');
         const rew=[['ammo',IB.ri(6,12)],['parts',IB.ri(1,3)],['medkit',1],['food',2]][IB.ri(0,3)];
         IB.addItem(rew[0],rew[1]);
         IB.toast('+ '+(IB.SPR.itemsDB[rew[0]]||{}).n+(rew[1]>1?' ×'+rew[1]:''),'gold');
