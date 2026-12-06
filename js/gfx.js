@@ -267,16 +267,36 @@ IB.GFX=(function(){
         gg.globalAlpha=1;
       }});
     }
-    /* пропси */
-    for(const pr of W.props){
+    /* дерева з сітки 4×4 (кошики 32×32 — малюємо лише видиме) */
+    if(W.trees&&W.trees.n){
+      const TRS=IB.TREEP,TRP2=IB.SPR.props;
+      const tbx0=IB.M.max(0,b0>>5),tbx1=IB.M.min(W.trees.TBW-1,b1>>5),tby0=IB.M.max(0,c0>>5),tby1=IB.M.min(W.trees.TBH-1,c1>>5);
+      for(let tby=tby0;tby<=tby1;tby++)for(let tbx=tbx0;tbx<=tbx1;tbx++){
+        const bkt=tby*W.trees.TBW+tbx;
+        for(let tj=W.trees.start[bkt];tj<W.trees.start[bkt+1];tj++){
+          const tj2=W.trees.idx[tj],tx2=W.trees.x[tj2],ty2=W.trees.y[tj2];
+          const set2=TRS[W.trees.t[tj2]];if(!set2)continue;
+          const nm2=set2[(IB.hsh(tx2,ty2,7)*set2.length)|0];
+          const sp2=TRP2[nm2];if(!sp2)continue;
+          const e2=W.elevAt(tx2,ty2);
+          items.push({s:tx2+ty2-0.4,f:(gg)=>{
+            const gx=IB.wx(tx2,ty2)-csx+shx, gy=IB.wy(tx2,ty2)-csy-e2*14+shy;
+            const rx=IB.M.min(13,sp2.c.width*0.26), ry=IB.M.max(2,rx*0.4);
+            gg.fillStyle='rgba(8,10,16,0.25)';gg.beginPath();gg.ellipse(gx,gy-1,rx,ry,0,0,7);gg.fill();
+            gg.drawImage(sp2.c,IB.wx(tx2,ty2)-csx-sp2.ax+shx,IB.wy(tx2,ty2)-csy-e2*14-sp2.ay+shy);
+          }});
+        }
+      }
+    }
+    /* пропси: кошики 32×32 (в інтер'єрах — простий перебір) */
+    const pushProp=(pr)=>{
       const prx=pr.x|0,pry=pr.y|0;
-      if(prx<b0||prx>b1||pry<c0||pry>c1)continue;
       let sp=IB.SPR.props[pr.t];
       if(pr.t==='crate'&&IB.SPR.cratePool){
         const ci=IB.SPR.cratePool[(pr.id||0)%IB.SPR.cratePool.length];
         if(ci&&ci.width)sp={c:ci,ax:ci.width/2,ay:ci.height};
       }
-      if(!sp)continue;
+      if(!sp)return;
       const e=W.elevAt(prx,pry);
       items.push({s:pr.x+pr.y-0.5,f:(gg)=>{
         /* тінь під пропсом */
@@ -293,7 +313,15 @@ IB.GFX=(function(){
       if(pr.t==='kiosk'&&IB.nightFactor()>0.3)lights.push({x:pr.x,y:pr.y,r:2.2});
       if(pr.t==='gas_pump')lights.push({x:pr.x,y:pr.y,r:2.4});   /* АЗС: колонки підсвічені */
       if(pr.t==='gas_sign')lights.push({x:pr.x,y:pr.y,r:2.8});
-    }
+    };
+    if(W.propsB){
+      const PB=W.propsB;
+      const pbx0=IB.M.max(0,b0>>5),pbx1=IB.M.min(PB.TBW-1,b1>>5),pby0=IB.M.max(0,c0>>5),pby1=IB.M.min(PB.TBH-1,c1>>5);
+      for(let pby=pby0;pby<=pby1;pby++)for(let pbx=pbx0;pbx<=pbx1;pbx++){
+        const bkt=pby*PB.TBW+pbx;
+        for(let pj=PB.start[bkt];pj<PB.start[bkt+1];pj++)pushProp(W.props[PB.idx[pj]]);
+      }
+    } else for(const pr of W.props)pushProp(pr);
     /* авто — великі 4-напрямні спрайти, БЕЗ дзеркальних перевертань на льоту */
     const CARKEY=['se','nw','sw','ne'];   /* 0=SE(+x) 1=NW(-x) 2=SW(+y) 3=NE(-y) */
     for(const c of W.cars){
@@ -912,14 +940,27 @@ IB.GFX=(function(){
   /* БАТЧ v3.4: якорі нових міст референс-карти (зони 50-68) — у кінці, індекси 0-49 не змінені */
   const ANCH2=[];
   /* ---- ШЕВЧЕНКІВСЬКИЙ/ПЕЧЕРСЬКИЙ/ГОЛОСІЇВСЬКИЙ... — якорі 10 РАЙОНІВ МІСТА (v3.4) ---- */
-  const RANCH=[[666,330],[666,430],[694,478],[490,462],[660,548],[760,525],[640,645],[860,240],[860,390],[880,560]];
+  const RANCH=IB._RALAB||(IB._RALAB=(function(){
+    const WW=IB.WORLD;
+    if(!(WW&&WW.rai&&WW.W>2000))return [[666,330],[666,430],[694,478],[490,462],[660,548],[760,525],[640,645],[860,240],[860,390],[880,560]];
+    const out=[];
+    for(let r=0;r<10;r++){
+      let sx=0,sy=0,c=0;
+      for(let y=0;y<WW.H;y+=20)for(let x=0;x<WW.W;x+=20){
+        if(WW.rai[y*WW.W+x]===r){sx+=x;sy+=y;c++;}
+      }
+      out.push(c?[Math.round(sx/c),Math.round(sy/c)]:[10,10]);
+    }
+    return out;
+  })());
   const RCOLOR=['#3d6a8f','#7a5aa0','#a08a3a','#3f8a5a','#a06a3a','#a04a4a','#4a8a3a','#5a5a9a','#3a8a8a','#8a4a6a'];
-  const ANCH=[[666,330],[666,432],[694,470],[706,478],[709,484],[760,515],[774,532],[786,557],[860,390],[805,505],[860,560],[640,510],[700,400],[180,280],[860,240],
+  const ANCH=IB._ANCH||(IB._ANCH=(IB.GEO&&IB.GEO.A&&IB.GEO.A.zlab)?
+    IB.ZONES.map((z,i)=>IB.GEO.A.zlab[i]||[10,10]):
+    [[666,330],[666,432],[694,470],[706,478],[709,484],[760,515],[774,532],[786,557],[860,390],[805,505],[860,560],[640,510],[700,400],[180,280],[860,240],
     [840,300],[700,60],[1100,350],[890,35],[990,640],[975,425],[1160,1510],
     [345,250],[660,140],[895,80],[115,185],[1240,300],[1130,1600],
     [565,470],[490,462],[380,465],[655,548],[650,580],[628,700],[432,685],[640,645],
-    /* v4.0: нові міста/села області */
-    [40,170],[165,235],[605,175],[250,65],[435,510],[475,600],[572,640],[465,645],[555,648],[530,688],[620,690],[550,765],[1100,45],[895,78],[1259,456],[996,700],[988,510],[1088,683],[1370,690]]
+    [40,170],[165,235],[605,175],[250,65],[435,510],[475,600],[572,640],[465,645],[555,648],[530,688],[620,690],[550,765],[1100,45],[895,78],[1259,456],[996,700],[988,510],[1088,683],[1370,690]])
   const LMN={sophia_cath:'СОФІЙСЬКИЙ СОБОР',sophia_bell:'ДЗВІНИЦЯ СОФІЇ',golden_gate:'ЗОЛОТІ ВОРОТА',
     maidan_col:'МОНУМЕНТ НЕЗАЛЕЖНОСТІ',lachida:'ЛЯДСЬКІ ВОРОТА',lavra_cath:'УСПЕНСЬКИЙ СОБОР',
     lavra_bell:'ЛАВРСЬКА ДЗВІНИЦЯ',lavra_refect:'ТРАПЕЗНА ЛАВРИ',caves_chapel:'ПЕЧЕРИ ЛАВРИ',

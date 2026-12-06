@@ -604,7 +604,7 @@ IB.MAIN=(function(){
       setLoading((IB._loadPending?'ВІДНОВЛЕННЯ • ':'СЕКТОР ')+sec+' — '+SECTORS[sec],TIPS[sec%TIPS.length]);
       $('load-bar').firstElementChild.style.width=Math.min(100,loadT/0.22/total*100)+'%';
       if(loadT>0.24*total){
-        if(!IB.WORLD){IB.buildWorld();IB.buildMetro();IB.CWORLD=IB.WORLD;}   /* місто + ПІДЗЕМКА (батч 10) */
+        if(!IB.WORLD&&IB._geoReady){IB.buildWorld();IB.buildMetro();IB.CWORLD=IB.WORLD;}   /* місто з OSM + ПІДЗЕМКА */
         if(IB._loadPending){IB._loadPending=false;if(!IB.SYS.load()){IB.SYS.newGame();}}
         else if(!IB._gameInited){IB.SYS.newGame();}
         IB._gameInited=true;
@@ -814,4 +814,4 @@ IB.MAIN=(function(){
   return MAIN;
 })();
 
-window.addEventListener('DOMContentLoaded',()=>{IB.MAIN.init();});
+window.addEventListener('DOMContentLoaded',()=>{if(IB.decodeGeo)IB.decodeGeo();IB.MAIN.init();});

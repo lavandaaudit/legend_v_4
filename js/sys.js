@@ -391,7 +391,7 @@ IB.SYS={
     G.survT=IB.rnd(70,110);G.atBase=false;
     IB.clearMissionAreas();
     IB.MAIL&&IB.MAIL.spawn&&IB.MAIL.spawn();   /* квест «НЕДОСТАВЛЕНІ»: конверти по районах */
-    const sp=IB.snapFree(660.5,300.5);   /* двір на Оболоні (гео v4.0: справжня мапа) */
+    const sp=IB.snapFree(IB.SPAWN?IB.SPAWN.x:660.5,IB.SPAWN?IB.SPAWN.y:300.5);   /* двір на Оболоні (гео v4.0: справжня мапа) */
     G.spawn={x:sp.x,y:sp.y};
     IB.PL.x=sp.x;IB.PL.y=sp.y;
     G.visited[0]=true;
