@@ -981,7 +981,7 @@ IB.SYS={
       if(IB.INT&&IB.CPOS&&IB.layer==='interior'){p={x:IB.CPOS.x,y:IB.CPOS.y,hp:p.hp,st:p.st,hu:p.hu,wa:p.wa,inv:p.inv,batt:p.batt,kills:p.kills,alive:p.alive};}
       const cars=IB.WORLD.cars.map(c=>({mdl:c.mdl,x:c.x,y:c.y,dir:c.dir,fuel:c.fuel,hp:c.hp,broken:c.broken,drivable:c.drivable,looted:c.looted}));
       localStorage.setItem('ibonarium_kyiv_save',JSON.stringify({
-        v:6,day:G.day,t:G.t,mi:G.mi,mdone:G.mdone,flags:G.flags,stash:G.stash,visited:G.visited,deaths:G.deaths,   /* v6 — v3.4: всі райони + нові міста, старі сейви несумісні */
+        v:7,day:G.day,t:G.t,mi:G.mi,mdone:G.mdone,flags:G.flags,stash:G.stash,visited:G.visited,deaths:G.deaths,   /* v7 — v3.7: нова сітка вулиць/кварталів, старі сейви несумісні */
         wx:{type:IB.WX.type,t:IB.WX.t},
         layer:IB.layer||'city',             /* де ти був: на поверхні чи в метро */
         lootedM:IB.layer==='metro'&&IB.MWORLD?IB.MWORLD.props.filter(pr=>pr.looted).map(pr=>pr.id):[],
@@ -997,7 +997,7 @@ IB.SYS={
   load(){
     let d=null;
     try{d=JSON.parse(localStorage.getItem('ibonarium_kyiv_save'));}catch(e){}
-    if(!d||d.v!==6)return false;   /* v6 — мапа v3.4 (усі райони + 19 нових міст); v4/v5 — старша геометрія, не читаємо */
+    if(!d||d.v!==7)return false;   /* v7 — мапа v3.7 (квартальна сітка 12x12 з вулицями); v6 і старіші — не читаємо */
     IB.initEnts();
     const G=IB.G,p=IB.PL;
     G.day=d.day;G.t=d.t;G.mi=d.mi;G.mdone=d.mdone||[];G.flags=d.flags||{};G.stash=d.stash||{};G.visited=d.visited||{};G.deaths=d.deaths||0;G.ending=false;

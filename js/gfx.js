@@ -195,6 +195,16 @@ IB.GFX=(function(){
            кут footprint — будівля СТОЇТЬ на своїх тайлах, а не тоне в землі */
         const hpx=IB.BLD_H[b.cat]||30;
         const ch=c.height||((b.wT+b.dT)*8+hpx+8);
+        /* v3.7: ЗАСТІЛЮВАННЯ — будівля, за якою стоїть гравець, малюється напівпрозорою:
+           видно і героя, і дорогу позаду (ізометричні хробаци більше не ховають вулицю) */
+        let bAl=1;
+        if(!IB.HIDE){
+          const ppx=IB.wx(PL.x,PL.y)-csx, ppy=IB.wy(PL.x,PL.y)-csy-18;
+          const bx0=IB.wx(b.x,b.y)-csx-(2+b.dT*16)+shx, bx1=bx0+c.width;
+          const by1=IB.wy(b.x,b.y)-csy-e*14+((b.wT+b.dT)*8)+shy, by0=by1-ch;
+          if(ppx>bx0&&ppx<bx1&&ppy>by0&&ppy<by1&&(b.x+b.wT-1+b.y+b.dT-1)>(PL.x+PL.y))bAl=0.42;
+        }
+        gg.globalAlpha=bAl;
         gg.drawImage(c,IB.wx(b.x,b.y)-csx-(2+b.dT*16)+shx,IB.wy(b.x,b.y)-csy-e*14-((ch-((b.wT+b.dT)*8))+shy));
         if(b.mural){
           const mr=IB.SPR.props.mural;
@@ -217,6 +227,7 @@ IB.GFX=(function(){
           const gw=gf.width*0.78,gh=gf.height*0.78;
           gg.drawImage(gf,IB.wx(gx2,gy2)-csx-gw/2+shx,IB.wy(gx2,gy2)-csy-gh+shy-1,gw,gh);
         }
+        gg.globalAlpha=1;
       }});
     }
     /* локації-домінанти */
@@ -233,13 +244,27 @@ IB.GFX=(function(){
         if(c.img&&c.img.width>0&&c.lmS){
           const w=c.img.width*c.lmS, h=c.img.height*c.lmS;
           const dx=IB.wx(l.x+l.wT/2,l.y+l.dT/2)-csx+shx, dy=IB.wy(l.x+l.wT/2,l.y+l.dT/2)-csy-e*14+shy;
+          /* v3.7: домінанта перед гравцем — напівпрозора (силует Лаври/Батьківщини-Матері
+             більше не ховає героя повністю) */
+          if(!IB.HIDE&&(l.x+l.wT-1+l.y+l.dT-1)>(PL.x+PL.y)){
+            const ppx=IB.wx(PL.x,PL.y)-csx, ppy=IB.wy(PL.x,PL.y)-csy-18;
+            if(ppx>dx-c.lmPX*c.lmS&&ppx<dx+(c.img.width-c.lmPX)*c.lmS&&ppy>dy-c.lmPY*c.lmS&&ppy<dy+(c.img.height-c.lmPY)*c.lmS)gg.globalAlpha=0.45;
+          }
           gg.drawImage(c.img,dx-c.lmPX*c.lmS,dy-c.lmPY*c.lmS,w,h);
+          gg.globalAlpha=1;
           return;
         }
         /* якір: ay рахується у landmarks.js як (8+extraTop+ground) — низ "стін"
            сідає на південний кут footprint */
         const ay=c.ay!==undefined?c.ay:(c.c.height-((l.wT+l.dT)*8));
+        if(!IB.HIDE&&(l.x+l.wT-1+l.y+l.dT-1)>(PL.x+PL.y)){
+          const ppx=IB.wx(PL.x,PL.y)-csx, ppy=IB.wy(PL.x,PL.y)-csy-18;
+          const lx0=IB.wx(l.x,l.y)-csx-(2+l.dT*16)+shx, lx1=lx0+c.c.width;
+          const ly1=IB.wy(l.x,l.y)-csy-e*14+8+shy, ly0=ly1-c.c.height;
+          if(ppx>lx0&&ppx<lx1&&ppy>ly0&&ppy<ly1)gg.globalAlpha=0.45;
+        }
         gg.drawImage(c.c,IB.wx(l.x,l.y)-csx-(2+l.dT*16)+shx,IB.wy(l.x,l.y)-csy-e*14-ay+shy);
+        gg.globalAlpha=1;
       }});
     }
     /* пропси */
