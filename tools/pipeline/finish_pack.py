@@ -16,10 +16,10 @@ im = Image.frombytes('RGBA', (W, H), raw)
 bg = Image.new('RGB', (W, H), (24, 26, 34))
 bg.paste(im, mask=im.split()[3])
 full = bg.resize((1800, int(1800 * H / W)), Image.LANCZOS)
-full.save(DL + '/kyiv_v9_map_full.png')
+full.save(DL + '/kyiv_v9_1_map_full.png')
 crop = bg.crop((500, 600, 1750, 1500))
-crop.save(DL + '/kyiv_v9_map_center.png')
-for f in ('kyiv_v9_map_full.png', 'kyiv_v9_map_center.png'):
+crop.save(DL + '/kyiv_v9_1_map_center.png')
+for f in ('kyiv_v9_1_map_full.png', 'kyiv_v9_1_map_center.png'):
     im2 = Image.open(DL + '/' + f).convert('L')
     h = im2.histogram()
     print(f, Image.open(DL + '/' + f).size, 'non-blank', round(1 - h[255] / sum(h), 3))
@@ -45,6 +45,12 @@ readme = """IBONARIUM: KYIV — ОНОВЛЕННЯ v9 «РІДШЕ БУДІВЛ�
 
 Що змінено (після v8)
 ---------------------
+  * v9.1: ДОРОГИ ВИДІЛЯЮТЬСЯ — темний асфальт з білими крайовими й жовтим пунктиром,
+    світлий бордюр по краях; тротуар світліший, трава й парки соковитіші (sprites.js);
+  * v9.1: домінанти ПЕРЕМАЛЬОВАНІ у піксель-арт за референсами: ворота зоопарку
+    (червоні дахи крил, ставок з фламинго, огорожа), опера з портиком і мансардою,
+    цирк зі смугастим куполом, автовокзал зі скляною стрічкою і автобусами,
+    поліграфкнига з трубою і фургонами, бібліотека з золотою башточкой;
   * ЗАБУДОВА РІДША: між будинками тепер вільні 2 тайли з усіх боків (було 1) —
     «вулиці» і просвіти видно скрізь; дрібні сараї/гаражі більше не множаться
     у щільних кварталах. Будівель 59 971 (було 143 908) — усе ще в 3.7 раза
@@ -99,11 +105,11 @@ open(REPO + '/README-V8.txt', 'w', encoding='utf-8').write(readme)
 
 # ---------- ZIP ----------
 changed = ['index.html', 'README-V8.txt', 'js/kyiv_geo.js', 'js/world.js', 'js/gfx.js',
-           'js/assets.js', 'js/kenney.js', 'js/main.js', 'js/sys.js', 'js/landmarks.js'] + new_assets
+           'js/assets.js', 'js/kenney.js', 'js/main.js', 'js/sys.js', 'js/landmarks.js', 'js/sprites.js'] + new_assets
 import glob
 pipe = glob.glob(REPO + '/tools/pipeline/*')
-zf = zipfile.ZipFile(DL + '/kyiv_v9_game_update.zip', 'w', zipfile.ZIP_DEFLATED)
+zf = zipfile.ZipFile(DL + '/kyiv_v9_1_game_update.zip', 'w', zipfile.ZIP_DEFLATED)
 for f in changed + [p.replace(REPO + '/', '') for p in pipe]:
     zf.write(REPO + '/' + f, 'game/' + f)
 zf.close()
-print('zip:', DL + '/kyiv_v9_game_update.zip', round(os.path.getsize(DL + '/kyiv_v9_game_update.zip') / 1e6, 1), 'MB |', len(changed) + len(pipe), 'файлів | t', round(time.time() - T0, 1), 's')
+print('zip:', DL + '/kyiv_v9_1_game_update.zip', round(os.path.getsize(DL + '/kyiv_v9_1_game_update.zip') / 1e6, 1), 'MB |', len(changed) + len(pipe), 'файлів | t', round(time.time() - T0, 1), 's')

@@ -15,7 +15,7 @@ IB.SPR = (function(){
   }
   function G(g,base,base2,seed,s2){IB.rhomb(g,0,0,32,16,base);IB.speck(g,0,0,32,16,base2,30,seed);if(s2)IB.speck(g,0,0,32,16,s2,10,seed+3);IB.speck(g,0,0,32,16,P.ash1,7,seed+9);IB.speck(g,0,0,32,16,P.ash2,5,seed+17);}
   /* суха трава з проплешинами, купками, камінням та сміттям — БАГАТО ДЕТАЛЕЙ (батч 8) */
-  SPR.ground.grass = tile((g,v)=>{G(g,P.g3,P.g4,v,P.g2);
+  SPR.ground.grass = tile((g,v)=>{G(g,'#4e7434','#446828',v,'#5a8040');
     for(let i=0;i<4;i++){const x=4+(IB.hsh(i,v,41)*24)|0,y=3+(IB.hsh(i,v,42)*9)|0;IB.P(g,x,y,3,1,P.b2);IB.P(g,x+1,y+1,2,1,P.b1);IB.P(g,x,y+2,1,1,P.b1);}
     if(IB.hsh(v,1,9)<0.55){IB.P(g,8+v*4,6,2,1,P.g5);IB.P(g,14,10+v,2,1,P.g5);}
     /* купки трави (2px стебла) */
@@ -25,12 +25,12 @@ IB.SPR = (function(){
     IB.P(g,(IB.hsh(v,7,44)*28|0)+2,(IB.hsh(v,8,45)*12|0)+2,1,1,P.gr2);
     /* шматочок сміття/паперу */
     if(IB.hsh(v,2,50)<0.4){IB.P(g,10+v*3,4+v,2,1,P.ash1);IB.P(g,11+v*3,5+v,1,1,P.ash2);}},3);
-  SPR.ground.park  = tile((g,v)=>{G(g,P.g3,P.g4,v+11,P.g1);const fl=[P.y4,P.wht,P.rd3][v%3];
+  SPR.ground.park  = tile((g,v)=>{G(g,'#48702e','#3e6428',v+11,'#54823a');const fl=[P.y4,P.wht,P.rd3][v%3];
     for(let i=0;i<4;i++){IB.P(g,4+(IB.hsh(i,v,51)*24)|0,3+(IB.hsh(i,v,52)*9)|0,1,1,fl);}
     IB.P(g,20,9,1,1,fl);IB.P(g,12,11,1,1,fl);IB.speck(g,0,0,32,16,P.b2,5,v+31);
     for(let i=0;i<2;i++){const x=2+(IB.hsh(i,v,53)*28)|0,y=2+(IB.hsh(i,v,54)*11)|0;IB.P(g,x,y,1,2,P.g5);IB.P(g,x+1,y+1,1,1,P.g6);}},3);
   SPR.ground.field = tile((g,v)=>{G(g,P.sa2,P.sa3,v+21,P.g3);IB.P(g,10+v*3,7,3,1,P.sa1);IB.speck(g,0,0,32,16,P.b2,6,v+51);},2);
-  SPR.ground.sidewalk = tile(g=>{IB.rhomb(g,0,0,32,16,P.c2);IB.P(g,0,8,32,1,P.c3);IB.P(g,16,0,1,16,P.c3);IB.P(g,0,0,32,16,P.c2);IB.PA(g,[[16,0],[32,8],[16,16],[0,8]],P.c2);IB.P(g,0,8,32,1,P.c3);IB.P(g,16,0,1,16,P.c3);IB.speck(g,0,0,32,16,P.c1,12,4);IB.speck(g,0,0,32,16,P.ash2,7,14);IB.speck(g,0,0,32,16,P.b3,3,19);
+  SPR.ground.sidewalk = tile(g=>{IB.rhomb(g,0,0,32,16,'#9aa0aa');IB.P(g,0,8,32,1,'#868c96');IB.P(g,16,0,1,16,'#868c96');IB.P(g,0,0,32,16,'#9aa0aa');IB.PA(g,[[16,0],[32,8],[16,16],[0,8]],'#9aa0aa');IB.P(g,0,8,32,1,'#868c96');IB.P(g,16,0,1,16,'#868c96');IB.speck(g,0,0,32,16,'#8a909a',12,4);IB.speck(g,0,0,32,16,'#b2b8c2',7,14);IB.speck(g,0,0,32,16,P.b3,3,19);
     /* тріщини плит та вилітна шва */
     g.strokeStyle=P.c1;g.beginPath();g.moveTo(6,3);g.lineTo(9,6);g.lineTo(7,10);g.stroke();
     g.beginPath();g.moveTo(22,10);g.lineTo(26,7);g.stroke();
@@ -97,20 +97,23 @@ IB.SPR = (function(){
   SPR.ground.floorr = tile((g,v)=>{IB.rhomb(g,0,0,32,16,'#7c3c34');IB.speck(g,0,0,32,16,'#6c322c',16,v+3);IB.speck(g,0,0,32,16,'#8c463c',10,v+7);
     IB.PA(g,[[16,3],[26,8],[16,13],[6,8]],'#5a2a26');IB.PA(g,[[16,5],[22,8],[16,11],[10,8]],'#8c4c40');
     IB.speck(g,0,0,32,16,'#4a2220',6,v+11);},2);
-  /* road 16 mask variants: bit1=N(edge NW) bit2=E(NE) bit4=S(SE) bit8=W(SW) — вивітрілий асфальт з тріщинами */
+  /* road 16 mask variants: bit1=N(edge NW) bit2=E(NE) bit4=S(SE) bit8=W(SW)
+     v9 КОНТРАСТ: темний асфальт + світлий бордюр по краях + білі крайові лінії —
+     дорога чітко відмежована від тротуару і газону (більше не зливається) */
   for(let m=0;m<16;m++){
     const c=IB.mk(32,16),g=c.g;
     g.save();g.beginPath();g.moveTo(16,0);g.lineTo(32,8);g.lineTo(16,16);g.lineTo(0,8);g.closePath();g.clip();
-    IB.rhomb(g,0,0,32,16,P.a2);IB.speck(g,0,0,32,16,P.a3,14,m);IB.speck(g,0,0,32,16,P.a1,12,m+5);IB.speck(g,0,0,32,16,P.ash2,6,m+15);
+    IB.rhomb(g,0,0,32,16,'#262a34');IB.speck(g,0,0,32,16,'#202430',14,m);IB.speck(g,0,0,32,16,'#2e3440',12,m+5);IB.speck(g,0,0,32,16,'#181a22',6,m+15);
+    /* бордюр: світлий контур ромба */
+    g.strokeStyle='#5e6472';g.lineWidth=1;g.beginPath();g.moveTo(16,0);g.lineTo(32,8);g.lineTo(16,16);g.lineTo(0,8);g.closePath();g.stroke();
     /* тріщини та масні плями */
-    if(m%4===0||m%4===2){g.strokeStyle=P.d01;g.beginPath();g.moveTo(3+(m%5)*5,2+(m%3)*3);g.lineTo(9+(m%5)*5,7);g.lineTo(6+(m%5)*5,12);g.stroke();}
-    IB.O(g,6+(m%3)*8,5+(m%4)*2,4,2,'rgba(14,14,18,0.45)');
-    const bits=[[1,24,4],[2,24,4],[4,24,12],[8,8,12]];
+    if(m%4===0||m%4===2){g.strokeStyle='#1a1d26';g.beginPath();g.moveTo(3+(m%5)*5,2+(m%3)*3);g.lineTo(9+(m%5)*5,7);g.lineTo(6+(m%5)*5,12);g.stroke();}
+    IB.O(g,6+(m%3)*8,5+(m%4)*2,4,2,'rgba(10,10,14,0.45)');
     const cnt=((m&1)?1:0)+((m&2)?1:0)+((m&4)?1:0)+((m&8)?1:0);
     if(cnt==2){
-      if((m&3)===3||((m&12)===12)){ /* straight */
-        if(m&1){IB.P(g,15,0,2,16,P.c4);IB.P(g,16,1,1,4,P.y4);IB.P(g,16,9,1,4,P.y4);}
-        else{IB.P(g,0,8,32,1,P.c4);IB.P(g,3,8,4,1,P.y4);IB.P(g,13,8,4,1,P.y4);IB.P(g,23,8,4,1,P.y4);}
+      if((m&3)===3||((m&12)===12)){ /* straight: жовтий пунктир + білі крайові */
+        if(m&1){IB.P(g,15,0,2,16,P.y4);IB.P(g,16,1,1,4,P.y4);IB.P(g,16,9,1,4,P.y4);IB.P(g,6,1,1,14,'#e8e4d8');IB.P(g,25,1,1,14,'#e8e4d8');}
+        else{IB.P(g,0,8,32,1,P.y4);IB.P(g,3,8,4,1,P.y4);IB.P(g,13,8,4,1,P.y4);IB.P(g,23,8,4,1,P.y4);IB.P(g,1,3,30,1,'#e8e4d8');IB.P(g,1,12,30,1,'#e8e4d8');}
       } else { /* corner curve */
         if((m&2)&&(m&4)){IB.P(g,16,8,10,1,P.y4);IB.P(g,16,4,1,6,P.y4);}
         if((m&2)&&(m&8)){IB.P(g,10,8,12,1,P.y4);}

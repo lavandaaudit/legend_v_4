@@ -129,36 +129,56 @@ BRC = {'deck': (150, 158, 170), 'dark': (74, 82, 96), 'conc': (168, 176, 186), '
 
 
 def bridge_beam():
-    im = Image.new('RGBA', (52, 34), (0, 0, 0, 0))
+    im = Image.new('RGBA', (64, 44), (0, 0, 0, 0))
     dr2 = ImageDraw.Draw(im)
-    dr2.polygon([(2, 14), (26, 6), (50, 14), (26, 22)], fill=BRC['road'] + (255,))
-    dr2.polygon([(2, 14), (26, 22), (26, 26), (2, 18)], fill=BRC['dark'] + (255,))
-    dr2.polygon([(26, 22), (50, 14), (50, 18), (26, 26)], fill=BRC['conc'] + (255,))
-    dr2.line([(6, 14), (26, 8)], fill=(220, 220, 200, 255), width=1)
-    dr2.line([(26, 8), (46, 14)], fill=(220, 220, 200, 255), width=1)
-    for xx, yy in ((10, 22), (26, 27), (42, 22)):
-        dr2.rectangle([xx - 2, yy, xx + 2, yy + 6], fill=BRC['conc'] + (255,))
+    dr2.polygon([(2, 18), (32, 8), (62, 18), (32, 28)], fill=BRC['road'] + (255,))     # настил
+    dr2.polygon([(2, 18), (32, 28), (32, 33), (2, 23)], fill=BRC['dark'] + (255,))     # тінь грані
+    dr2.polygon([(32, 28), (62, 18), (62, 23), (32, 33)], fill=BRC['conc'] + (255,))
+    dr2.line([(8, 18), (32, 11)], fill=(228, 224, 205, 255), width=1)                  # крайові
+    dr2.line([(32, 11), (56, 18)], fill=(228, 224, 205, 255), width=1)
+    dr2.line([(8, 22), (32, 15)], fill=(216, 176, 48, 255), width=1)                   # пунктир
+    dr2.line([(32, 15), (56, 22)], fill=(216, 176, 48, 255), width=1)
+    for xx, yy, hh in ((12, 26, 9), (22, 29, 10), (32, 31, 11), (42, 29, 10), (52, 26, 9)):
+        dr2.rectangle([xx - 2, yy, xx + 2, yy + hh], fill=BRC['conc'] + (255,))        # опори
+        dr2.rectangle([xx - 3, yy + hh, xx + 3, yy + hh + 2], fill=BRC['dark'] + (255,))
+    for xx in range(8, 60, 6):                                                          # перила-стійки
+        t = abs(xx - 32) / 30.0
+        yy = 20 - 6 * (1 - t) + 6 * t
+        dr2.rectangle([xx, yy, xx + 1, yy + 4], fill=(228, 228, 232, 255))
+    dr2.line([(8, 16), (32, 9)], fill=(238, 238, 242, 255), width=1)
+    dr2.line([(32, 9), (56, 16)], fill=(238, 238, 242, 255), width=1)
     return im
 
 
 def bridge_arch():
     im = bridge_beam()
     dr2 = ImageDraw.Draw(im)
-    dr2.arc([8, 8, 44, 30], 200, 340, fill=BRC['steel'] + (255,), width=2)
+    dr2.arc([6, 2, 58, 36], 195, 345, fill=BRC['steel'] + (255,), width=3)             # головна арка
+    dr2.arc([10, 6, 54, 34], 200, 340, fill=(96, 104, 118, 255), width=1)
+    for xx in (14, 22, 32, 42, 50):                                                     # підвіси
+        t = (xx - 6) / 52.0
+        ya = 19 - 14 * (4 * t * (1 - t))
+        dr2.line([(xx, ya), (xx, 16)], fill=(120, 128, 140, 255), width=1)
     return im
 
 
 def bridge_pylon():
-    im = Image.new('RGBA', (56, 64), (0, 0, 0, 0))
+    im = Image.new('RGBA', (68, 84), (0, 0, 0, 0))
     dr2 = ImageDraw.Draw(im)
-    dr2.polygon([(2, 30), (28, 22), (54, 30), (28, 38)], fill=BRC['road'] + (255,))
-    dr2.polygon([(2, 30), (28, 38), (28, 42), (2, 34)], fill=BRC['dark'] + (255,))
-    dr2.polygon([(28, 38), (54, 30), (54, 34), (28, 42)], fill=BRC['conc'] + (255,))
-    dr2.polygon([(25, 2), (31, 2), (30, 30), (26, 30)], fill=BRC['conc'] + (255,))
-    for yy in (8, 16, 24):
-        dr2.line([(26, yy), (6, 30)], fill=BRC['steel'] + (255,), width=1)
-        dr2.line([(30, yy), (50, 30)], fill=BRC['steel'] + (255,), width=1)
-    dr2.rectangle([26, 0, 30, 3], fill=BRC['red'] + (255,))
+    dr2.polygon([(2, 40), (34, 30), (66, 40), (34, 50)], fill=BRC['road'] + (255,))    # настил
+    dr2.polygon([(2, 40), (34, 50), (34, 55), (2, 45)], fill=BRC['dark'] + (255,))
+    dr2.polygon([(34, 50), (66, 40), (66, 45), (34, 55)], fill=BRC['conc'] + (255,))
+    dr2.line([(10, 40), (34, 33)], fill=(228, 224, 205, 255), width=1)
+    dr2.line([(34, 33), (58, 40)], fill=(228, 224, 205, 255), width=1)
+    dr2.polygon([(30, 2), (38, 2), (36, 30), (32, 30)], fill=BRC['conc'] + (255,))     # пілон
+    dr2.rectangle([30, 0, 38, 4], fill=BRC['red'] + (255,))                             # маячок
+    for yy in (10, 18, 26):                                                             # вантажні кабелі
+        dr2.line([(32, yy), (6, 40)], fill=BRC['steel'] + (255,), width=1)
+        dr2.line([(36, yy), (62, 40)], fill=BRC['steel'] + (255,), width=1)
+    for xx in range(8, 62, 6):                                                          # перила
+        t = abs(xx - 34) / 32.0
+        yy = 40 - 7 * (1 - t) + 7 * t
+        dr2.rectangle([xx, yy, xx + 1, yy + 4], fill=(228, 228, 232, 255))
     return im
 
 
